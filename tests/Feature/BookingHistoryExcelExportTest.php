@@ -103,6 +103,36 @@ class BookingHistoryExcelExportTest extends TestCase
                 'is_paid' => false,
                 'include_in_revenue' => false,
             ],
+            [
+                'booking_no' => 'BK-0004',
+                'first_name' => 'Ana',
+                'last_name' => 'Cruz',
+                'full_name' => 'Ana Cruz',
+                'phone' => '09201234567',
+                'status' => 'Overdue',
+                'stay_type' => '24 hours',
+                'checkin' => '11/27/2026 02:00 PM',
+                'checkout' => '11/28/2026 12:00 PM',
+                'room_numbers' => 'Room 04',
+                'room_rate' => 1500.00,
+                'nights' => 1,
+                'total_room_charges' => 1500.00,
+                'room_charges_db' => collect(),
+                'amenities_list' => [],
+                'amenities_summary' => 'None',
+                'total_amenity_charges' => 0.0,
+                'additional_charges_list' => [],
+                'additional_charges_summary' => 'None',
+                'total_additional_charges' => 0.0,
+                'discount_label' => 'None',
+                'discount_amount' => 0.0,
+                'amount_paid' => 0.0,
+                'payment_date' => 'Not paid yet',
+                'payment_method' => '-',
+                'ewallet_ref' => 'N/A',
+                'is_paid' => false,
+                'include_in_revenue' => false,
+            ],
         ];
 
         $response = $service->export($records, [
@@ -129,7 +159,8 @@ class BookingHistoryExcelExportTest extends TestCase
 
         $this->assertIsString($workbookXml);
         $this->assertStringContainsString('Billing History', $workbookXml);
-        $this->assertStringContainsString('Itemized Breakdown', $workbookXml);
+        $this->assertStringNotContainsString('Itemized Breakdown', $workbookXml);
+        $this->assertFalse($sheet2Xml);
 
         $this->assertIsString($stylesXml);
         $this->assertStringContainsString('FF734F46', $stylesXml);
@@ -139,13 +170,16 @@ class BookingHistoryExcelExportTest extends TestCase
         $this->assertStringContainsString('BK-0001', $sheet1Xml);
         $this->assertStringNotContainsString('BK-0002', $sheet1Xml);
         $this->assertStringNotContainsString('BK-0003', $sheet1Xml);
+        $this->assertStringNotContainsString('BK-0004', $sheet1Xml);
+        $this->assertStringContainsString('TOTALS', $sheet1Xml);
         $this->assertStringContainsString('<autoFilter', $sheet1Xml);
         $this->assertStringContainsString('state="frozen"', $sheet1Xml);
+        $this->assertLessThan(strpos($sheet1Xml, '<mergeCells'), strpos($sheet1Xml, '<autoFilter'));
 
-        $this->assertIsString($sheet2Xml);
-        $this->assertStringContainsString('BK-0001', $sheet2Xml);
-        $this->assertStringNotContainsString('BK-0002', $sheet2Xml);
-        $this->assertStringNotContainsString('BK-0003', $sheet2Xml);
+        $dom = new \DOMDocument;
+        $this->assertTrue($dom->loadXML($sheet1Xml));
+        $this->assertTrue($dom->loadXML($stylesXml));
+        $this->assertTrue($dom->loadXML($workbookXml));
     }
 
     public function test_excel_export_handles_empty_eligible_records(): void
@@ -168,6 +202,6 @@ class BookingHistoryExcelExportTest extends TestCase
         @unlink($filePath);
 
         $this->assertIsString($sheet1Xml);
-        $this->assertStringContainsString('No eligible billing history records found', $sheet1Xml);
+        $this->assertStringContainsString('No completed billing history records found', $sheet1Xml);
     }
 }

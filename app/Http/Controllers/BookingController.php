@@ -689,6 +689,9 @@ class BookingController
         $preset = $request->input('preset');
         $fromInput = $request->input('from') ?? $request->input('from_date');
         $toInput = $request->input('to') ?? $request->input('to_date');
+        $dateInput = $request->input('date');
+        $monthInput = $request->input('month');
+        $yearInput = $request->input('year');
         $filter = $request->input('filter', 'all');
         $search = trim((string) $request->input('search', ''));
 
@@ -712,6 +715,21 @@ class BookingController
             $rangeStart = Carbon::parse($fromInput, 'Asia/Manila')->startOfDay();
             $rangeEnd = $now->copy()->endOfDay();
             $label = 'From_'.$rangeStart->format('m_d_Y');
+        } elseif (! empty($dateInput)) {
+            $rangeStart = Carbon::parse($dateInput, 'Asia/Manila')->startOfDay();
+            $rangeEnd = $rangeStart->copy()->endOfDay();
+            $label = $rangeStart->format('m_d_Y');
+        } elseif (! empty($monthInput) && $monthInput !== 'all') {
+            $year = (int) ($yearInput ?: $now->year);
+            $month = (int) $monthInput;
+            $rangeStart = Carbon::create($year, $month, 1, 0, 0, 0, 'Asia/Manila')->startOfMonth();
+            $rangeEnd = $rangeStart->copy()->endOfMonth();
+            $label = $rangeStart->format('M_Y');
+        } elseif (! empty($yearInput)) {
+            $year = (int) $yearInput;
+            $rangeStart = Carbon::create($year, 1, 1, 0, 0, 0, 'Asia/Manila')->startOfYear();
+            $rangeEnd = $rangeStart->copy()->endOfYear();
+            $label = 'Year_'.$year;
         } else {
             $rangeStart = $now->copy()->startOfMonth();
             $rangeEnd = $rangeStart->copy()->endOfMonth();
@@ -792,25 +810,12 @@ class BookingController
             });
         }
 
-        if ($filter === 'in_house') {
-            $query->where('status', 'checked_in')
-                ->whereHas('invoice', fn ($q) => $q->where('status', 'unpaid'));
-        } elseif ($filter === 'overdue') {
-            $query->whereNotIn('status', ['cancelled', 'checked_out'])
-                ->where('check_out_datetime', '<', $now)
-                ->where(function ($q) {
-                    $q->whereDoesntHave('invoice')
-                        ->orWhereHas('invoice', fn ($i) => $i->where('status', '!=', 'paid'));
-                });
-        } elseif ($filter === 'completed') {
-            $query->where('status', '!=', 'cancelled')
-                ->where(function ($q) {
-                    $q->where('status', 'checked_out')
-                        ->orWhereHas('invoice', fn ($i) => $i->where('status', 'paid'));
-                });
-        } elseif ($filter === 'cancelled') {
-            $query->where('status', 'cancelled');
-        }
+        // Always restrict export to Completed bookings (exclude In house, Overdue, Cancelled)
+        $query->where('status', '!=', 'cancelled')
+            ->where(function ($q) {
+                $q->where('status', 'checked_out')
+                    ->orWhereHas('invoice', fn ($i) => $i->where('status', 'paid'));
+            });
 
         $bookings = $query->get();
         $allRoomsKeyed = Room::all()->keyBy('id');
@@ -828,8 +833,8 @@ class BookingController
                 : (($paid || $b->status === 'checked_out') ? 'Completed'
                 : ($overdue ? 'Overdue' : 'In house'));
 
-            // Exclude "In house" records (case-insensitive) from Billing History Excel export
-            if (strcasecmp(trim($statusText), 'In house') === 0) {
+            // Only export records with Completed status and strictly exclude In house (case-insensitive)
+            if (strcasecmp(trim($statusText), 'Completed') !== 0) {
                 continue;
             }
 
