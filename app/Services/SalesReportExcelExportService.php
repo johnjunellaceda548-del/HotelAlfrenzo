@@ -356,10 +356,20 @@ class SalesReportExcelExportService
         $amenitiesList = AvailableAmenity::whereIn('invoice_id', $paidInvoiceIds)
             ->orWhere(function ($q) use ($paidBookingIds) {
                 $q->whereIn('booking_id', $paidBookingIds);
-            })->get();
+            })->get()
+            // Normalize all "Extra Hours (N hrs)" variants to a single label
+            ->map(function ($item) {
+                if (str_starts_with((string) $item->item_name, 'Extra Hours')) {
+                    $item->item_name = 'Extra Hours';
+                }
+
+                return $item;
+            });
 
         $amenitiesGrouped = $amenitiesList->groupBy('item_name')->map(function ($items, $name) {
-            $count = (int) $items->sum('quantity') ?: $items->count();
+            // For Extra Hours: count = number of distinct transactions, not hours quantity
+            $isExtraHours = $name === 'Extra Hours';
+            $count = $isExtraHours ? $items->count() : ((int) $items->sum('quantity') ?: $items->count());
             $rev = (float) $items->sum(function ($i) {
                 return $i->total_amount ?: (($i->price ?: $i->unit_price) * ($i->quantity ?: 1));
             });
@@ -372,14 +382,24 @@ class SalesReportExcelExportService
         })->values();
 
         if ($amenitiesGrouped->isEmpty() && $paidBookingIds->isNotEmpty()) {
-            $amenitiesGrouped = Charge::whereIn('booking_id', $paidBookingIds)
+            $charges = Charge::whereIn('booking_id', $paidBookingIds)
                 ->where('type', '!=', 'room')
                 ->get()
-                ->groupBy('description')
+                ->map(function ($item) {
+                    if (str_starts_with((string) $item->description, 'Extra Hours')) {
+                        $item->description = 'Extra Hours';
+                    }
+
+                    return $item;
+                });
+
+            $amenitiesGrouped = $charges->groupBy('description')
                 ->map(function ($items, $name) {
+                    $isExtraHours = $name === 'Extra Hours';
+
                     return [
                         'name' => $name,
-                        'count' => (int) $items->sum('quantity') ?: $items->count(),
+                        'count' => $isExtraHours ? $items->count() : ((int) $items->sum('quantity') ?: $items->count()),
                         'revenue' => (float) $items->sum('amount'),
                     ];
                 })->values();
