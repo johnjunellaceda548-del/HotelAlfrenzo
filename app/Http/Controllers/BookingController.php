@@ -12,6 +12,7 @@ use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\RoomBlock;
 use App\Services\ActivityLogService;
+use App\Services\BookingHistoryExcelExportService;
 use App\Services\BookingService;
 use App\Services\InvoiceService;
 use App\Services\RoomAvailabilityService;
@@ -814,444 +815,204 @@ class BookingController
         $bookings = $query->get();
         $allRoomsKeyed = Room::all()->keyBy('id');
 
-        $filename = 'Booking_History_'.$label.'.csv';
+        $processedBookings = [];
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
+        foreach ($bookings as $b) {
+            $invoice = $b->invoice;
+            $log = $invoice ? ($invoice->paymentLogs->where('status', 'successful')->sortByDesc('id')->first() ?? $invoice->paymentLogs->sortByDesc('id')->first()) : null;
 
-        $callback = function () use ($bookings, $rangeStart, $rangeEnd, $now, $allRoomsKeyed, $filter) {
-            $handle = fopen('php://output', 'w');
+            $paid = $invoice && $invoice->status === 'paid';
+            $cancelled = ($b->status === 'cancelled');
+            $overdue = $b->check_out_datetime && Carbon::parse($b->check_out_datetime)->lt($now);
+            $statusText = $cancelled ? 'Cancelled'
+                : (($paid || $b->status === 'checked_out') ? 'Completed'
+                : ($overdue ? 'Overdue' : 'In house'));
 
-            // UTF-8 BOM for Microsoft Excel compatibility
-            fwrite($handle, "\xEF\xBB\xBF");
+            // Exclude "In house" records (case-insensitive) from Billing History Excel export
+            if (strcasecmp(trim($statusText), 'In house') === 0) {
+                continue;
+            }
 
-            // Header Section
-            fputcsv($handle, ['HOTEL BOOKING HISTORY REPORT - ITEMIZED PAYMENT BREAKDOWN']);
-            fputcsv($handle, ['Date Range From', $rangeStart->format('m/d/Y')]);
-            fputcsv($handle, ['Date Range To', $rangeEnd->format('m/d/Y')]);
-            fputcsv($handle, ['Status Filter', ucfirst(str_replace('_', ' ', $filter))]);
-            fputcsv($handle, ['Generated At', now()->setTimezone('Asia/Manila')->format('m/d/Y h:i:s A')]);
-            fputcsv($handle, []);
+            // 1. Room Charges Details
+            $roomIds = is_array($b->booked_rooms) ? $b->booked_rooms : (json_decode($b->booked_rooms, true) ?? []);
+            $roomNumbersList = [];
+            foreach ($roomIds as $rId) {
+                $roomObj = $allRoomsKeyed->get($rId);
+                $roomNumbersList[] = $roomObj ? ('Room '.str_pad($roomObj->room_number, 2, '0', STR_PAD_LEFT)) : ('Room '.str_pad((string) $rId, 2, '0', STR_PAD_LEFT));
+            }
+            $roomNumbersStr = ! empty($roomNumbersList) ? implode(', ', $roomNumbersList) : '-';
 
-            // Summary Metrics Calculation
-            $totalRevenue = 0.0;
-            $inHouseCount = 0;
-            $completedCount = 0;
-            $overdueCount = 0;
-            $cancelledCount = 0;
-            $totalRoomRevenue = 0.0;
-            $totalAmenitiesRevenue = 0.0;
-            $totalAdditionalChargesRevenue = 0.0;
-            $totalDiscountsApplied = 0.0;
+            $nights = (int) ($b->nights ?: 1);
+            if ($nights <= 0 && $b->check_in_datetime && $b->check_out_datetime) {
+                $nights = max(1, (int) Carbon::parse($b->check_in_datetime)->diffInDays(Carbon::parse($b->check_out_datetime)));
+            }
 
-            // Process and cache details for each booking
-            $processedBookings = [];
-
-            foreach ($bookings as $b) {
-                $invoice = $b->invoice;
-                $log = $invoice ? ($invoice->paymentLogs->where('status', 'successful')->sortByDesc('id')->first() ?? $invoice->paymentLogs->sortByDesc('id')->first()) : null;
-
-                $paid = $invoice && $invoice->status === 'paid';
-                $cancelled = ($b->status === 'cancelled');
-                $overdue = $b->check_out_datetime && Carbon::parse($b->check_out_datetime)->lt($now);
-                $statusText = $cancelled ? 'Cancelled'
-                    : (($paid || $b->status === 'checked_out') ? 'Completed'
-                    : ($overdue ? 'Overdue' : 'In house'));
-
-                if ($cancelled) {
-                    $cancelledCount++;
-                } elseif ($paid || $b->status === 'checked_out') {
-                    $completedCount++;
-                } elseif ($overdue) {
-                    $overdueCount++;
+            $roomChargesFromDB = $b->charges ? $b->charges->where('type', 'room') : collect();
+            if ($roomChargesFromDB->isNotEmpty()) {
+                $totalRoomCharges = (float) $roomChargesFromDB->sum('amount');
+                $firstCharge = $roomChargesFromDB->first();
+                $roomRate = (float) ($firstCharge->unit_price > 0 ? $firstCharge->unit_price : ($totalRoomCharges / max(1, $nights * max(1, count($roomIds)))));
+            } else {
+                $totalRoomCharges = (float) ($invoice->room_charges ?? 0);
+                $firstRoom = ! empty($roomIds) ? $allRoomsKeyed->get($roomIds[0]) : null;
+                if ($firstRoom) {
+                    $roomRate = $b->stay_type === 'short_stay' ? (float) $firstRoom->short_stay_rate : (float) $firstRoom->overnight_rate;
                 } else {
-                    $inHouseCount++;
+                    $roomRate = $totalRoomCharges > 0 ? round($totalRoomCharges / max(1, $nights * max(1, count($roomIds))), 2) : 0.0;
                 }
+            }
 
-                // 1. Room Charges Details
-                $roomIds = is_array($b->booked_rooms) ? $b->booked_rooms : (json_decode($b->booked_rooms, true) ?? []);
-                $roomNumbersList = [];
-                foreach ($roomIds as $rId) {
-                    $roomObj = $allRoomsKeyed->get($rId);
-                    $roomNumbersList[] = $roomObj ? ('Room '.str_pad($roomObj->room_number, 2, '0', STR_PAD_LEFT)) : ('Room '.str_pad((string) $rId, 2, '0', STR_PAD_LEFT));
-                }
-                $roomNumbersStr = ! empty($roomNumbersList) ? implode(', ', $roomNumbersList) : '-';
-
-                $nights = (int) ($b->nights ?: 1);
-                if ($nights <= 0 && $b->check_in_datetime && $b->check_out_datetime) {
-                    $nights = max(1, (int) Carbon::parse($b->check_in_datetime)->diffInDays(Carbon::parse($b->check_out_datetime)));
-                }
-
-                $roomChargesFromDB = $b->charges ? $b->charges->where('type', 'room') : collect();
-                if ($roomChargesFromDB->isNotEmpty()) {
-                    $totalRoomCharges = (float) $roomChargesFromDB->sum('amount');
-                    $firstCharge = $roomChargesFromDB->first();
-                    $roomRate = (float) ($firstCharge->unit_price > 0 ? $firstCharge->unit_price : ($totalRoomCharges / max(1, $nights * max(1, count($roomIds)))));
-                } else {
-                    $totalRoomCharges = (float) ($invoice->room_charges ?? 0);
-                    $firstRoom = ! empty($roomIds) ? $allRoomsKeyed->get($roomIds[0]) : null;
-                    if ($firstRoom) {
-                        $roomRate = $b->stay_type === 'short_stay' ? (float) $firstRoom->short_stay_rate : (float) $firstRoom->overnight_rate;
-                    } else {
-                        $roomRate = $totalRoomCharges > 0 ? round($totalRoomCharges / max(1, $nights * max(1, count($roomIds))), 2) : 0.0;
-                    }
-                }
-
-                // 2. Amenities Details
-                $amenitiesList = [];
-                $amenitiesChargesFromDB = $b->charges ? $b->charges->where('type', 'amenity') : collect();
-                if ($amenitiesChargesFromDB->isNotEmpty()) {
-                    foreach ($amenitiesChargesFromDB as $ac) {
-                        $qty = max(1, (int) $ac->quantity);
-                        $uPrice = (float) $ac->unit_price;
-                        $tAmount = (float) $ac->amount;
-                        $amenitiesList[] = [
-                            'name' => $ac->description,
-                            'quantity' => $qty,
-                            'unit_price' => $uPrice,
-                            'total_amount' => $tAmount,
-                        ];
-                    }
-                } elseif ($invoice && $invoice->amenities && $invoice->amenities->isNotEmpty()) {
-                    foreach ($invoice->amenities as $ia) {
-                        $qty = max(1, (int) ($ia->quantity ?? 1));
-                        $uPrice = (float) ($ia->unit_price ?? $ia->price ?? 0);
-                        $tAmount = (float) ($ia->total_amount ?? ($qty * $uPrice));
-                        $amenitiesList[] = [
-                            'name' => $ia->item_name ?? 'Amenity',
-                            'quantity' => $qty,
-                            'unit_price' => $uPrice,
-                            'total_amount' => $tAmount,
-                        ];
-                    }
-                }
-                $totalAmenityCharges = (float) collect($amenitiesList)->sum('total_amount');
-                $amenitiesSummaryStr = ! empty($amenitiesList)
-                    ? collect($amenitiesList)->map(fn ($a) => "{$a['name']} (x{$a['quantity']} @ ".number_format($a['unit_price'], 2).' = '.number_format($a['total_amount'], 2).')')->implode('; ')
-                    : 'None';
-
-                // 3. Additional Charges / Extra Fees
-                $additionalChargesList = [];
-                $extraChargesFromDB = $b->charges ? $b->charges->whereNotIn('type', ['room', 'amenity']) : collect();
-                if ($extraChargesFromDB->isNotEmpty()) {
-                    foreach ($extraChargesFromDB as $ec) {
-                        $qty = max(1, (int) $ec->quantity);
-                        $uPrice = (float) ($ec->unit_price ?? ($ec->amount / $qty));
-                        $tAmount = (float) $ec->amount;
-                        $additionalChargesList[] = [
-                            'name' => $ec->description,
-                            'quantity' => $qty,
-                            'unit_price' => $uPrice,
-                            'total_amount' => $tAmount,
-                        ];
-                    }
-                }
-
-                $accountedExtras = $totalAmenityCharges + collect($additionalChargesList)->sum('total_amount');
-                $invoiceExtraCharges = (float) ($invoice->extra_charges_total ?? 0);
-                if ($invoiceExtraCharges > $accountedExtras + 0.01) {
-                    $diff = $invoiceExtraCharges - $accountedExtras;
-                    $additionalChargesList[] = [
-                        'name' => 'Other Billed Extra Charges',
-                        'quantity' => 1,
-                        'unit_price' => $diff,
-                        'total_amount' => $diff,
+            // 2. Amenities Details
+            $amenitiesList = [];
+            $amenitiesChargesFromDB = $b->charges ? $b->charges->where('type', 'amenity') : collect();
+            if ($amenitiesChargesFromDB->isNotEmpty()) {
+                foreach ($amenitiesChargesFromDB as $ac) {
+                    $qty = max(1, (int) $ac->quantity);
+                    $uPrice = (float) $ac->unit_price;
+                    $tAmount = (float) $ac->amount;
+                    $amenitiesList[] = [
+                        'name' => $ac->description,
+                        'quantity' => $qty,
+                        'unit_price' => $uPrice,
+                        'total_amount' => $tAmount,
                     ];
                 }
-                $totalAdditionalCharges = (float) collect($additionalChargesList)->sum('total_amount');
-                $additionalChargesSummaryStr = ! empty($additionalChargesList)
-                    ? collect($additionalChargesList)->map(fn ($e) => "{$e['name']} (x{$e['quantity']} @ ".number_format($e['unit_price'], 2).' = '.number_format($e['total_amount'], 2).')')->implode('; ')
-                    : 'None';
-
-                // 4. Discounts
-                $discountType = $b->discount_type;
-                $discountLabel = match ($discountType) {
-                    'senior' => 'Senior Citizen (20%)',
-                    'pwd' => 'PWD (20%)',
-                    'special' => 'Special Discount',
-                    'regular', 'none', null => 'None',
-                    default => ucwords(str_replace('_', ' ', (string) $discountType)),
-                };
-                $discountAmount = (float) ($invoice->discount_amount ?? 0);
-                if ($discountLabel === 'None' && $discountAmount > 0) {
-                    $discountLabel = 'Applied Discount';
+            } elseif ($invoice && $invoice->amenities && $invoice->amenities->isNotEmpty()) {
+                foreach ($invoice->amenities as $ia) {
+                    $qty = max(1, (int) ($ia->quantity ?? 1));
+                    $uPrice = (float) ($ia->unit_price ?? $ia->price ?? 0);
+                    $tAmount = (float) ($ia->total_amount ?? ($qty * $uPrice));
+                    $amenitiesList[] = [
+                        'name' => $ia->item_name ?? 'Amenity',
+                        'quantity' => $qty,
+                        'unit_price' => $uPrice,
+                        'total_amount' => $tAmount,
+                    ];
                 }
+            }
+            $totalAmenityCharges = (float) collect($amenitiesList)->sum('total_amount');
+            $amenitiesSummaryStr = ! empty($amenitiesList)
+                ? collect($amenitiesList)->map(fn ($a) => "{$a['name']} (x{$a['quantity']} @ ".number_format($a['unit_price'], 2).' = '.number_format($a['total_amount'], 2).')')->implode('; ')
+                : 'None';
 
-                // 5. Payment Details
-                $isPaid = $invoice && $invoice->status === 'paid';
-                $amountPaid = 0.0;
-                if ($log && $log->amount_paid > 0) {
-                    $amountPaid = (float) $log->amount_paid;
-                } elseif ($isPaid) {
-                    $amountPaid = (float) ($invoice->grand_total ?? 0);
-                } elseif ($b->deposit > 0) {
-                    $amountPaid = (float) $b->deposit;
+            // 3. Additional Charges / Extra Fees
+            $additionalChargesList = [];
+            $extraChargesFromDB = $b->charges ? $b->charges->whereNotIn('type', ['room', 'amenity']) : collect();
+            if ($extraChargesFromDB->isNotEmpty()) {
+                foreach ($extraChargesFromDB as $ec) {
+                    $qty = max(1, (int) $ec->quantity);
+                    $uPrice = (float) ($ec->unit_price ?? ($ec->amount / $qty));
+                    $tAmount = (float) $ec->amount;
+                    $additionalChargesList[] = [
+                        'name' => $ec->description,
+                        'quantity' => $qty,
+                        'unit_price' => $uPrice,
+                        'total_amount' => $tAmount,
+                    ];
                 }
+            }
 
-                $paymentDate = 'Not paid yet';
-                if ($log && ($log->paid_at || $log->created_at)) {
-                    $paymentDate = SystemFormatService::formatDateTime($log->paid_at ?? $log->created_at);
-                } elseif ($isPaid && $invoice->updated_at) {
-                    $paymentDate = SystemFormatService::formatDateTime($invoice->updated_at);
-                }
-
-                $methodRaw = $log?->payment_method ?? $b->payment_method ?? '-';
-                $cleanMethod = trim(strtolower((string) $methodRaw));
-                $isEwallet = in_array($cleanMethod, ['ewallet', 'gcash', 'e-wallet', 'paymaya', 'paypal']);
-                $paymentMethodFormatted = match ($cleanMethod) {
-                    'ewallet', 'gcash', 'e-wallet', 'paymaya', 'paypal' => 'E-Wallet'.(! empty($b->ewallet_type) && strtolower($b->ewallet_type) !== 'ewallet' ? ' ('.strtoupper($b->ewallet_type).')' : ''),
-                    'cash' => 'Cash',
-                    'credit_card' => 'Credit Card',
-                    'bank_transfer' => 'Bank Transfer',
-                    '-', '' => '-',
-                    default => ucfirst(str_replace('_', ' ', (string) $methodRaw)),
-                };
-
-                $refNo = $log?->reference_number ?? $b->reference_number ?? null;
-                $ewalletRefFormatted = (! empty($refNo)) ? (string) $refNo : ($isEwallet ? 'Not specified' : 'N/A');
-
-                if ($paid || $b->status === 'checked_out') {
-                    $totalRevenue += $amountPaid;
-                    $totalRoomRevenue += $totalRoomCharges;
-                    $totalAmenitiesRevenue += $totalAmenityCharges;
-                    $totalAdditionalChargesRevenue += $totalAdditionalCharges;
-                    $totalDiscountsApplied += $discountAmount;
-                }
-
-                $processedBookings[] = [
-                    'booking' => $b,
-                    'booking_no' => 'BK-'.str_pad($b->id, 4, '0', STR_PAD_LEFT),
-                    'first_name' => $b->guest?->fname ?? 'Walk-in',
-                    'last_name' => $b->guest?->lname ?: '-',
-                    'full_name' => trim(($b->guest?->fname ?? 'Walk-in').' '.($b->guest?->lname ?? '')),
-                    'phone' => $b->phone ?: '-',
-                    'status' => $statusText,
-                    'stay_type' => $b->stay_type === 'short_stay' ? 'Short stay ('.$b->short_stay_hours.' hrs)' : '24 hours'.($b->with_breakfast ? ' with breakfast' : ''),
-                    'checkin' => $b->check_in_datetime ? SystemFormatService::formatDateTime($b->check_in_datetime) : 'N/A',
-                    'checkout' => $b->check_out_datetime ? SystemFormatService::formatDateTime($b->check_out_datetime) : 'N/A',
-                    'room_numbers' => $roomNumbersStr,
-                    'room_rate' => $roomRate,
-                    'nights' => $nights,
-                    'total_room_charges' => $totalRoomCharges,
-                    'room_charges_db' => $roomChargesFromDB,
-                    'amenities_list' => $amenitiesList,
-                    'amenities_summary' => $amenitiesSummaryStr,
-                    'total_amenity_charges' => $totalAmenityCharges,
-                    'additional_charges_list' => $additionalChargesList,
-                    'additional_charges_summary' => $additionalChargesSummaryStr,
-                    'total_additional_charges' => $totalAdditionalCharges,
-                    'discount_label' => $discountLabel,
-                    'discount_amount' => $discountAmount,
-                    'amount_paid' => $amountPaid,
-                    'payment_date' => $paymentDate,
-                    'payment_method' => $paymentMethodFormatted,
-                    'ewallet_ref' => $ewalletRefFormatted,
-                    'is_paid' => $isPaid,
+            $accountedExtras = $totalAmenityCharges + collect($additionalChargesList)->sum('total_amount');
+            $invoiceExtraCharges = (float) ($invoice->extra_charges_total ?? 0);
+            if ($invoiceExtraCharges > $accountedExtras + 0.01) {
+                $diff = $invoiceExtraCharges - $accountedExtras;
+                $additionalChargesList[] = [
+                    'name' => 'Other Billed Extra Charges',
+                    'quantity' => 1,
+                    'unit_price' => $diff,
+                    'total_amount' => $diff,
                 ];
             }
+            $totalAdditionalCharges = (float) collect($additionalChargesList)->sum('total_amount');
+            $additionalChargesSummaryStr = ! empty($additionalChargesList)
+                ? collect($additionalChargesList)->map(fn ($e) => "{$e['name']} (x{$e['quantity']} @ ".number_format($e['unit_price'], 2).' = '.number_format($e['total_amount'], 2).')')->implode('; ')
+                : 'None';
 
-            fputcsv($handle, ['SUMMARY METRICS', 'VALUE']);
-            fputcsv($handle, ['Total Bookings', count($processedBookings)]);
-            fputcsv($handle, ['Completed Bookings', $completedCount]);
-            fputcsv($handle, ['In-House Bookings', $inHouseCount]);
-            fputcsv($handle, ['Overdue Bookings', $overdueCount]);
-            fputcsv($handle, ['Cancelled Bookings', $cancelledCount]);
-            fputcsv($handle, ['Total Room Charges (PHP)', number_format($totalRoomRevenue, 2)]);
-            fputcsv($handle, ['Total Amenity Charges (PHP)', number_format($totalAmenitiesRevenue, 2)]);
-            fputcsv($handle, ['Total Additional Charges (PHP)', number_format($totalAdditionalChargesRevenue, 2)]);
-            fputcsv($handle, ['Total Discounts Applied (PHP)', number_format($totalDiscountsApplied, 2)]);
-            fputcsv($handle, ['Total Revenue / Amount Paid (PHP)', number_format($totalRevenue, 2)]);
-            fputcsv($handle, []);
-
-            // SECTION 1: BOOKING SUMMARY & PAYMENT OVERVIEW
-            fputcsv($handle, ['--- BOOKING SUMMARY & PAYMENT OVERVIEW ---']);
-            fputcsv($handle, [
-                'Booking No.',
-                'Guest First Name',
-                'Guest Last Name',
-                'Phone',
-                'Status',
-                'Stay Type',
-                'Check-in',
-                'Check-out',
-                'Room Number(s)',
-                'Room Rate (PHP)',
-                'Number of Nights',
-                'Total Room Charges (PHP)',
-                'Purchased Amenities (Item, Qty, Unit Price, Total)',
-                'Total Amenity Charges (PHP)',
-                'Additional Charges / Extra Fees',
-                'Total Additional Charges (PHP)',
-                'Applied Discount',
-                'Discount Amount (PHP)',
-                'Total Amount Paid (PHP)',
-                'Payment Date',
-                'Payment Method',
-                'E-Wallet Reference Number',
-            ]);
-
-            if (empty($processedBookings)) {
-                fputcsv($handle, ['No booking records found within the selected date range.']);
-            } else {
-                foreach ($processedBookings as $pb) {
-                    fputcsv($handle, [
-                        $pb['booking_no'],
-                        $pb['first_name'],
-                        $pb['last_name'],
-                        $pb['phone'],
-                        $pb['status'],
-                        $pb['stay_type'],
-                        $pb['checkin'],
-                        $pb['checkout'],
-                        $pb['room_numbers'],
-                        number_format($pb['room_rate'], 2),
-                        $pb['nights'],
-                        number_format($pb['total_room_charges'], 2),
-                        $pb['amenities_summary'],
-                        number_format($pb['total_amenity_charges'], 2),
-                        $pb['additional_charges_summary'],
-                        number_format($pb['total_additional_charges'], 2),
-                        $pb['discount_label'],
-                        number_format($pb['discount_amount'], 2),
-                        number_format($pb['amount_paid'], 2),
-                        $pb['payment_date'],
-                        $pb['payment_method'],
-                        $pb['ewallet_ref'],
-                    ]);
-                }
+            // 4. Discounts
+            $discountType = $b->discount_type;
+            $discountLabel = match ($discountType) {
+                'senior' => 'Senior Citizen (20%)',
+                'pwd' => 'PWD (20%)',
+                'special' => 'Special Discount',
+                'regular', 'none', null => 'None',
+                default => ucwords(str_replace('_', ' ', (string) $discountType)),
+            };
+            $discountAmount = (float) ($invoice->discount_amount ?? 0);
+            if ($discountLabel === 'None' && $discountAmount > 0) {
+                $discountLabel = 'Applied Discount';
             }
 
-            fputcsv($handle, []);
-
-            // SECTION 2: ITEMIZED CHARGES & BILLING BREAKDOWN (ALL PAID & BILLED ITEMS)
-            fputcsv($handle, ['--- ITEMIZED CHARGES & BILLING BREAKDOWN (ALL PAID & BILLED ITEMS) ---']);
-            fputcsv($handle, [
-                'Booking No.',
-                'Guest Name',
-                'Charge Category',
-                'Item / Charge Description',
-                'Room Number',
-                'Quantity / Nights',
-                'Unit Price (PHP)',
-                'Total Amount (PHP)',
-                'Payment Date',
-                'Payment Method',
-                'E-Wallet Reference Number',
-            ]);
-
-            if (empty($processedBookings)) {
-                fputcsv($handle, ['No itemized records available.']);
-            } else {
-                foreach ($processedBookings as $pb) {
-                    // Room Charge Line(s)
-                    if ($pb['room_charges_db']->isNotEmpty()) {
-                        foreach ($pb['room_charges_db'] as $rc) {
-                            fputcsv($handle, [
-                                $pb['booking_no'],
-                                $pb['full_name'],
-                                'Room Charge',
-                                $rc->description,
-                                $pb['room_numbers'],
-                                $pb['nights'],
-                                number_format((float) $rc->unit_price, 2),
-                                number_format((float) $rc->amount, 2),
-                                $pb['payment_date'],
-                                $pb['payment_method'],
-                                $pb['ewallet_ref'],
-                            ]);
-                        }
-                    } elseif ($pb['total_room_charges'] > 0) {
-                        fputcsv($handle, [
-                            $pb['booking_no'],
-                            $pb['full_name'],
-                            'Room Charge',
-                            'Room Accommodation ('.$pb['stay_type'].')',
-                            $pb['room_numbers'],
-                            $pb['nights'],
-                            number_format($pb['room_rate'], 2),
-                            number_format($pb['total_room_charges'], 2),
-                            $pb['payment_date'],
-                            $pb['payment_method'],
-                            $pb['ewallet_ref'],
-                        ]);
-                    }
-
-                    // Amenity Charge Line(s)
-                    foreach ($pb['amenities_list'] as $amenityItem) {
-                        fputcsv($handle, [
-                            $pb['booking_no'],
-                            $pb['full_name'],
-                            'Amenity',
-                            $amenityItem['name'],
-                            $pb['room_numbers'],
-                            $amenityItem['quantity'],
-                            number_format($amenityItem['unit_price'], 2),
-                            number_format($amenityItem['total_amount'], 2),
-                            $pb['payment_date'],
-                            $pb['payment_method'],
-                            $pb['ewallet_ref'],
-                        ]);
-                    }
-
-                    // Additional Charges Line(s)
-                    foreach ($pb['additional_charges_list'] as $extraItem) {
-                        fputcsv($handle, [
-                            $pb['booking_no'],
-                            $pb['full_name'],
-                            'Additional Charge',
-                            $extraItem['name'],
-                            $pb['room_numbers'],
-                            $extraItem['quantity'],
-                            number_format($extraItem['unit_price'], 2),
-                            number_format($extraItem['total_amount'], 2),
-                            $pb['payment_date'],
-                            $pb['payment_method'],
-                            $pb['ewallet_ref'],
-                        ]);
-                    }
-
-                    // Discount Line (if any)
-                    if ($pb['discount_amount'] > 0) {
-                        fputcsv($handle, [
-                            $pb['booking_no'],
-                            $pb['full_name'],
-                            'Discount',
-                            $pb['discount_label'].' Discount',
-                            $pb['room_numbers'],
-                            1,
-                            '-'.number_format($pb['discount_amount'], 2),
-                            '-'.number_format($pb['discount_amount'], 2),
-                            $pb['payment_date'],
-                            $pb['payment_method'],
-                            $pb['ewallet_ref'],
-                        ]);
-                    }
-
-                    // Payment Settlement Summary Line
-                    fputcsv($handle, [
-                        $pb['booking_no'],
-                        $pb['full_name'],
-                        'Payment',
-                        $pb['is_paid'] ? 'Total Amount Paid (Settled)' : 'Total Amount Paid / Received',
-                        $pb['room_numbers'],
-                        1,
-                        number_format($pb['amount_paid'], 2),
-                        number_format($pb['amount_paid'], 2),
-                        $pb['payment_date'],
-                        $pb['payment_method'],
-                        $pb['ewallet_ref'],
-                    ]);
-                }
+            // 5. Payment Details
+            $isPaid = $invoice && $invoice->status === 'paid';
+            $amountPaid = 0.0;
+            if ($log && $log->amount_paid > 0) {
+                $amountPaid = (float) $log->amount_paid;
+            } elseif ($isPaid) {
+                $amountPaid = (float) ($invoice->grand_total ?? 0);
+            } elseif ($b->deposit > 0) {
+                $amountPaid = (float) $b->deposit;
             }
 
-            fclose($handle);
-        };
+            $paymentDate = 'Not paid yet';
+            if ($log && ($log->paid_at || $log->created_at)) {
+                $paymentDate = SystemFormatService::formatDateTime($log->paid_at ?? $log->created_at);
+            } elseif ($isPaid && $invoice->updated_at) {
+                $paymentDate = SystemFormatService::formatDateTime($invoice->updated_at);
+            }
 
-        return response()->stream($callback, 200, $headers);
+            $methodRaw = $log?->payment_method ?? $b->payment_method ?? '-';
+            $cleanMethod = trim(strtolower((string) $methodRaw));
+            $isEwallet = in_array($cleanMethod, ['ewallet', 'gcash', 'e-wallet', 'paymaya', 'paypal']);
+            $paymentMethodFormatted = match ($cleanMethod) {
+                'ewallet', 'gcash', 'e-wallet', 'paymaya', 'paypal' => 'E-Wallet'.(! empty($b->ewallet_type) && strtolower($b->ewallet_type) !== 'ewallet' ? ' ('.strtoupper($b->ewallet_type).')' : ''),
+                'cash' => 'Cash',
+                'credit_card' => 'Credit Card',
+                'bank_transfer' => 'Bank Transfer',
+                '-', '' => '-',
+                default => ucfirst(str_replace('_', ' ', (string) $methodRaw)),
+            };
+
+            $refNo = $log?->reference_number ?? $b->reference_number ?? null;
+            $ewalletRefFormatted = (! empty($refNo)) ? (string) $refNo : ($isEwallet ? 'Not specified' : 'N/A');
+
+            $processedBookings[] = [
+                'booking_no' => 'BK-'.str_pad($b->id, 4, '0', STR_PAD_LEFT),
+                'first_name' => $b->guest?->fname ?? 'Walk-in',
+                'last_name' => $b->guest?->lname ?: '-',
+                'full_name' => trim(($b->guest?->fname ?? 'Walk-in').' '.($b->guest?->lname ?? '')),
+                'phone' => $b->phone ?: '-',
+                'status' => $statusText,
+                'stay_type' => $b->stay_type === 'short_stay' ? 'Short stay ('.$b->short_stay_hours.' hrs)' : '24 hours'.($b->with_breakfast ? ' with breakfast' : ''),
+                'checkin' => $b->check_in_datetime ? SystemFormatService::formatDateTime($b->check_in_datetime) : 'N/A',
+                'checkout' => $b->check_out_datetime ? SystemFormatService::formatDateTime($b->check_out_datetime) : 'N/A',
+                'room_numbers' => $roomNumbersStr,
+                'room_rate' => $roomRate,
+                'nights' => $nights,
+                'total_room_charges' => $totalRoomCharges,
+                'room_charges_db' => $roomChargesFromDB,
+                'amenities_list' => $amenitiesList,
+                'amenities_summary' => $amenitiesSummaryStr,
+                'total_amenity_charges' => $totalAmenityCharges,
+                'additional_charges_list' => $additionalChargesList,
+                'additional_charges_summary' => $additionalChargesSummaryStr,
+                'total_additional_charges' => $totalAdditionalCharges,
+                'discount_label' => $discountLabel,
+                'discount_amount' => $discountAmount,
+                'amount_paid' => $amountPaid,
+                'payment_date' => $paymentDate,
+                'payment_method' => $paymentMethodFormatted,
+                'ewallet_ref' => $ewalletRefFormatted,
+                'is_paid' => $isPaid,
+                'include_in_revenue' => ($paid || $b->status === 'checked_out'),
+            ];
+        }
+
+        return app(BookingHistoryExcelExportService::class)->export($processedBookings, [
+            'label' => $label,
+            'date_from' => $rangeStart->format('m/d/Y'),
+            'date_to' => $rangeEnd->format('m/d/Y'),
+            'status_filter' => ucfirst(str_replace('_', ' ', $filter)),
+            'generated_at' => now()->setTimezone('Asia/Manila')->format('m/d/Y h:i:s A'),
+        ]);
     }
 }

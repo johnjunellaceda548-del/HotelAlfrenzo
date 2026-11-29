@@ -1,9 +1,51 @@
 /* ========================================================
+   LOCALLY HOSTED TYPOGRAPHY SYSTEM
+   - Plus Jakarta Sans: Page titles, section/dashboard headings, card titles, interface headings
+   - Inter: Body text, navigation, tables, forms, buttons, modals, notifications, numerical data
+   ======================================================== */
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Inter-4.1/web/InterVariable.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/Inter-4.1/web/InterVariable-Italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('/fonts/Plus_Jakarta_Sans/PlusJakartaSans-Italic-VariableFont_wght.ttf') format('truetype');
+}
+
+/* ========================================================
    HOTEL RS - COMPONENT-SPECIFIC BORDER RADIUS DESIGN SYSTEM
    Standardized across Administrator and Receptionist Dashboards
    ======================================================== */
 
 :root {
+    --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --bs-font-sans-serif: var(--font-body);
+    --bs-body-font-family: var(--font-body);
     /* 1. Modals & Dialogs (12px–16px) */
     --radius-modal: 16px;
 
@@ -327,3 +369,135 @@ textarea.form-control {
 .rounded-0 {
     border-radius: 0 !important;
 }
+
+/* ========================================================
+   14. Global Typography Hierarchy & Responsive Rules
+   - Headings & Titles: Plus Jakarta Sans
+   - Body, UI, Tables, Forms, Numbers: Inter
+   - Icon fonts & monospace timers preserved
+   ======================================================== */
+html,
+body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.btn,
+.form-control,
+.form-select,
+.form-label,
+.nav-link,
+.dropdown-menu,
+.dropdown-item,
+.table,
+.table th,
+.table td,
+.modal-body,
+.modal-footer,
+.alert,
+.toast,
+.badge,
+.notification-count-badge {
+    font-family: var(--font-body);
+}
+
+/* Preserve icon fonts if any icon classes are used */
+.fa,
+.fas,
+.far,
+.fab,
+.bi,
+[class^="bi-"],
+[class*=" bi-"] {
+    font-family: inherit;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.page-title,
+.dashboard-title,
+.section-heading,
+.section-title,
+.card-title,
+.card-header h5,
+.card-header h6,
+.modal-title,
+.offcanvas-title,
+.kpi-title,
+.stat-title,
+.admin-topbar-greeting,
+.receptionist-topbar h4,
+.top-left-brand,
+.welcome-text {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+h1, .h1, .page-title, .dashboard-title {
+    font-weight: 700;
+}
+
+h2, .h2, h3, .h3, .section-heading, .section-title {
+    font-weight: 700;
+}
+
+h4, .h4, h5, .h5, .card-title, .modal-title {
+    font-weight: 600;
+}
+
+h6, .h6 {
+    font-weight: 600;
+}
+
+/* Tabular numerals for revenue, prices, tables, and numerical statistics */
+table td,
+table th,
+.col-total-amount,
+.kpi-value,
+.stat-value,
+.revenue-value,
+.amount,
+.price,
+.total-amount,
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    body {
+        font-size: 0.9375rem;
+    }
+
+    h1, .h1 {
+        font-size: calc(1.25rem + 0.9vw);
+    }
+
+    h2, .h2 {
+        font-size: calc(1.15rem + 0.6vw);
+    }
+
+    h3, .h3 {
+        font-size: calc(1.075rem + 0.4vw);
+    }
+
+    h4, .h4 {
+        font-size: 1.125rem;
+    }
+
+    h5, .h5, .card-title, .modal-title {
+        font-size: 1rem;
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+}
+
