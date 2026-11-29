@@ -31,7 +31,6 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0 text-white">System Settings</h5>
-            <span class="badge border fw-semibold" style="background-color: rgba(245, 247, 223, 0.15); color: #FAF8F5; border-color: rgba(245, 247, 223, 0.3) !important;">Receptionist Portal</span>
         </div>
 
         @if (session('success'))

@@ -120,8 +120,6 @@ class BookingController
                     $q->where('status', 'checked_out')
                         ->orWhereHas('invoice', fn ($i) => $i->where('status', 'paid'));
                 });
-        } elseif ($filter === 'cancelled') {
-            $query->where('status', 'cancelled');
         }
 
         $bookings = $query->paginate(8)->withQueryString();
@@ -810,12 +808,8 @@ class BookingController
             });
         }
 
-        // Always restrict export to Completed bookings (exclude In house, Overdue, Cancelled)
-        $query->where('status', '!=', 'cancelled')
-            ->where(function ($q) {
-                $q->where('status', 'checked_out')
-                    ->orWhereHas('invoice', fn ($i) => $i->where('status', 'paid'));
-            });
+        // Export Completed, In House, and Overdue bookings; strictly exclude Cancelled records
+        $query->where('status', '!=', 'cancelled');
 
         $bookings = $query->get();
         $allRoomsKeyed = Room::all()->keyBy('id');
@@ -833,8 +827,8 @@ class BookingController
                 : (($paid || $b->status === 'checked_out') ? 'Completed'
                 : ($overdue ? 'Overdue' : 'In house'));
 
-            // Only export records with Completed status and strictly exclude In house (case-insensitive)
-            if (strcasecmp(trim($statusText), 'Completed') !== 0) {
+            // Exclude cancelled records from export
+            if ($cancelled) {
                 continue;
             }
 

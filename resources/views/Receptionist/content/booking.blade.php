@@ -8,7 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <!-- Status filters -->
         <div class="d-flex gap-2 flex-wrap">
-            @foreach(['all' => 'All', 'in_house' => 'In house', 'overdue' => 'Overdue', 'completed' => 'Completed', 'cancelled' => 'Cancelled'] as $key => $label)
+            @foreach(['all' => 'All', 'in_house' => 'In house', 'overdue' => 'Overdue', 'completed' => 'Completed'] as $key => $label)
                 <a href="{{ route('booking.index', array_merge(request()->query(), ['filter' => $key, 'page' => 1])) }}"
                    class="btn {{ $filter === $key ? 'btn-brown' : 'btn-outline-secondary' }}">{{ $label }}</a>
             @endforeach

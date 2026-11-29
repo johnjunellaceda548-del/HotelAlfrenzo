@@ -46,7 +46,7 @@
         </button>
 
         <!-- Add Amenities Button: Opens Amenities Modal -->
-        <button type="button" class="btn btn-dark fw-semibold px-3 py-2 text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.03em; background-color: #443627; border-color: #C47D65;" data-bs-toggle="modal" data-bs-target="#amenitiesModal">
+        <button type="button" class="btn btn-add-amenities fw-semibold px-3 py-2 text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.03em;" data-bs-toggle="modal" data-bs-target="#amenitiesModal">
             Add Amenities
         </button>
     </div>
@@ -378,6 +378,20 @@
 </div>
 
 <style>
+    /* Add Amenities button: inverted BOOK NOW colors on hover */
+    .btn-add-amenities {
+        background-color: #443627;
+        color: #ffffff;
+        border: 1px solid #C47D65;
+        transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+    }
+    .btn-add-amenities:hover,
+    .btn-add-amenities:focus {
+        background-color: #B86B52;
+        color: #ffffff;
+        border-color: #C47D65;
+    }
+
     /* Booking Process pop-up modal: Consistent grid layout for available room selections */
     #bn_room_buttons,
     .bn-room-grid {

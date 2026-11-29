@@ -30,11 +30,11 @@ class BookingHistoryExcelExportService
      */
     public function export(array $records, array $meta): BinaryFileResponse
     {
-        // Only export records with Completed status and strictly exclude In house (case-insensitive).
+        // Export Completed, In House, and Overdue records; strictly exclude Cancelled (case-insensitive).
         $eligibleRecords = array_values(array_filter($records, function (array $record): bool {
             $status = strtolower(trim((string) ($record['status'] ?? '')));
 
-            return $status === 'completed';
+            return $status === 'completed' || $status === 'in house' || $status === 'overdue';
         }));
 
         $tempPath = $this->generateXlsxFile($eligibleRecords, $meta);
@@ -222,7 +222,7 @@ class BookingHistoryExcelExportService
 
         // Row 2: Filter & Generation Subtitle
         $subtitle = sprintf(
-            'Date Range: %s to %s   |   Status: Completed Only (In house excluded)   |   Records: %d   |   Generated: %s',
+            'Date Range: %s to %s   |   Status: Completed, In House & Overdue (Cancelled excluded)   |   Records: %d   |   Generated: %s',
             (string) ($meta['date_from'] ?? ''),
             (string) ($meta['date_to'] ?? ''),
             count($records),
@@ -274,7 +274,7 @@ class BookingHistoryExcelExportService
 
         $r = $headerRowNum + 1;
         if (empty($records)) {
-            $emptyCells = $this->strCell('A'.$r, 'No completed billing history records found within the selected date range (In house records excluded).', 15);
+            $emptyCells = $this->strCell('A'.$r, 'No completed, in-house, or overdue billing history records found within the selected date range (Cancelled records excluded).', 15);
             for ($colIdx = 1; $colIdx < count($headers); $colIdx++) {
                 $emptyCells .= $this->strCell($this->colLetter($colIdx).$r, '', 15);
             }

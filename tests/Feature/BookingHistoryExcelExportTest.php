@@ -8,7 +8,7 @@ use ZipArchive;
 
 class BookingHistoryExcelExportTest extends TestCase
 {
-    public function test_excel_export_excludes_in_house_case_insensitively_and_applies_vintage_brown_theme(): void
+    public function test_excel_export_includes_completed_in_house_and_overdue_excludes_cancelled_and_applies_vintage_brown_theme(): void
     {
         $service = app(BookingHistoryExcelExportService::class);
 
@@ -133,6 +133,36 @@ class BookingHistoryExcelExportTest extends TestCase
                 'is_paid' => false,
                 'include_in_revenue' => false,
             ],
+            [
+                'booking_no' => 'BK-0005',
+                'first_name' => 'Leo',
+                'last_name' => 'Gomez',
+                'full_name' => 'Leo Gomez',
+                'phone' => '09211234567',
+                'status' => 'Cancelled',
+                'stay_type' => '24 hours',
+                'checkin' => '11/26/2026 02:00 PM',
+                'checkout' => '11/27/2026 12:00 PM',
+                'room_numbers' => 'Room 05',
+                'room_rate' => 1500.00,
+                'nights' => 1,
+                'total_room_charges' => 1500.00,
+                'room_charges_db' => collect(),
+                'amenities_list' => [],
+                'amenities_summary' => 'None',
+                'total_amenity_charges' => 0.0,
+                'additional_charges_list' => [],
+                'additional_charges_summary' => 'None',
+                'total_additional_charges' => 0.0,
+                'discount_label' => 'None',
+                'discount_amount' => 0.0,
+                'amount_paid' => 0.0,
+                'payment_date' => 'Not paid yet',
+                'payment_method' => '-',
+                'ewallet_ref' => 'N/A',
+                'is_paid' => false,
+                'include_in_revenue' => false,
+            ],
         ];
 
         $response = $service->export($records, [
@@ -168,9 +198,10 @@ class BookingHistoryExcelExportTest extends TestCase
 
         $this->assertIsString($sheet1Xml);
         $this->assertStringContainsString('BK-0001', $sheet1Xml);
-        $this->assertStringNotContainsString('BK-0002', $sheet1Xml);
-        $this->assertStringNotContainsString('BK-0003', $sheet1Xml);
-        $this->assertStringNotContainsString('BK-0004', $sheet1Xml);
+        $this->assertStringContainsString('BK-0002', $sheet1Xml);
+        $this->assertStringContainsString('BK-0003', $sheet1Xml);
+        $this->assertStringContainsString('BK-0004', $sheet1Xml);
+        $this->assertStringNotContainsString('BK-0005', $sheet1Xml);
         $this->assertStringContainsString('TOTALS', $sheet1Xml);
         $this->assertStringContainsString('<autoFilter', $sheet1Xml);
         $this->assertStringContainsString('state="frozen"', $sheet1Xml);
@@ -202,6 +233,6 @@ class BookingHistoryExcelExportTest extends TestCase
         @unlink($filePath);
 
         $this->assertIsString($sheet1Xml);
-        $this->assertStringContainsString('No completed billing history records found', $sheet1Xml);
+        $this->assertStringContainsString('No completed, in-house, or overdue billing history records found', $sheet1Xml);
     }
 }
