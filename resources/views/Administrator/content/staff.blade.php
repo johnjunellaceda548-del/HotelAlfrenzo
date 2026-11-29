@@ -1,0 +1,1 @@
+@include('Administrator.content.accman')

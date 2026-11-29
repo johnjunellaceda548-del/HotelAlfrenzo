@@ -1,0 +1,71 @@
+/* Gray overlay for Occupied rooms */
+.overlay-occupied {
+    background-color: rgba(100, 100, 100, 0.65);
+}
+
+/* Transparent orange overlay for Overdue Occupied rooms */
+.overlay-overdue {
+    background-color: rgba(232, 123, 44, 0.78);
+}
+
+/* Muted Rose diagonal stripe overlay for Maintenance rooms */
+.overlay-maintenance {
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(163, 70, 101, 0.75),
+        rgba(163, 70, 101, 0.75) 10px,
+        rgba(163, 70, 101, 0.4) 10px,
+        rgba(163, 70, 101, 0.4) 20px
+    );
+}
+
+/* Blue overlay for Reserved rooms */
+.overlay-reserved {
+    background-color: rgba(33, 115, 237, 0.7);
+}
+
+/* Text overlay typography and centering for room tiles */
+.overlay-available,
+.overlay-occupied,
+.overlay-overdue,
+.overlay-reserved,
+.overlay-maintenance {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(0.85rem, 1vw, 1.15rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-shadow: 0 3px 4px rgba(0, 0, 0, 0.6);
+    line-height: 1.25;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    transition: opacity 0.22s ease;
+}
+
+/* When hovering over an Occupied room tile, temporarily replace the OCCUPIED overlay with Add Amenities button */
+.hotel-room-card.is-occupied:hover .overlay-occupied {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* If the room is Overdue, ensure hover does not show Add Amenities and overdue overlay stays visible */
+.hotel-room-card.is-overdue .card-hover-action,
+.hotel-room-card.is-overdue:hover .card-hover-action,
+.hotel-room-card:has(.overlay-overdue) .card-hover-action,
+.hotel-room-card:has(.overlay-overdue):hover .card-hover-action {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    display: none !important;
+}
+
+.hotel-room-card.is-overdue .overlay-overdue,
+.hotel-room-card.is-overdue:hover .overlay-overdue,
+.hotel-room-card:has(.overlay-overdue) .overlay-overdue,
+.hotel-room-card:has(.overlay-overdue):hover .overlay-overdue {
+    opacity: 1 !important;
+    display: flex !important;
+    pointer-events: auto !important;
+}

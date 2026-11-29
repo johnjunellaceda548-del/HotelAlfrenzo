@@ -1,0 +1,89 @@
+/* Billing Tables - Fixed Layout & Wrapping Text */
+.billing-card-container,
+.billing-table-container {
+    background-color: #e9cdb3 !important;
+}
+.billing-summary-box {
+    background-color: #EFF5CD !important;
+}
+.billing-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+    margin-bottom: 0;
+}
+.billing-table thead,
+.billing-table thead tr,
+.billing-table thead th {
+    background-color: #6A4435 !important;
+    --bs-table-bg: #6A4435 !important;
+    --bs-table-color: #ffffff !important;
+    color: #ffffff !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+}
+.billing-table tbody tr,
+.billing-table tbody td {
+    background-color: #FAF8F5 !important;
+    --bs-table-bg: #FAF8F5 !important;
+}
+.billing-table tbody td {
+    text-align: center !important;
+    vertical-align: middle !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+}
+.billing-table tbody td.text-nowrap,
+.billing-table .col-total-amount,
+.billing-table th.col-total-amount,
+.billing-table td.col-total-amount {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+}
+.billing-table .col-total-amount {
+    font-variant-numeric: tabular-nums;
+}
+.btn-pay-now,
+.billing-pending-table .btn {
+    white-space: nowrap !important;
+    display: inline-block;
+    min-width: 76px;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    font-weight: 500;
+}
+.billing-pagination .small.text-muted {
+    display: none !important;
+}
+.billing-pagination .pagination {
+    margin-bottom: 0;
+    --bs-pagination-padding-x: 0.5rem;
+    --bs-pagination-padding-y: 0.25rem;
+    --bs-pagination-font-size: 0.875rem;
+}
+.billing-pagination .page-item.active .page-link {
+    background-color: #6A4435 !important;
+    border-color: #6A4435 !important;
+    color: #fff !important;
+}
+.billing-pagination .page-link {
+    color: #6A4435;
+}
+.billing-pagination .page-item.disabled .page-link {
+    color: #6c757d !important;
+}
+
+/* Match header and footer corner radius to container */
+.billing-card-container > .card-header,
+.billing-card-container .card-header.rounded-top {
+    border-top-left-radius: inherit !important;
+    border-top-right-radius: inherit !important;
+}
+
+.billing-card-container > .card-footer,
+.billing-card-container .card-footer.rounded-bottom {
+    border-bottom-left-radius: inherit !important;
+    border-bottom-right-radius: inherit !important;
+}
