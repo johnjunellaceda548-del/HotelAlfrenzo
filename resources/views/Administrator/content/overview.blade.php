@@ -1,5 +1,5 @@
 <!-- Link to your external CSS file for the overview -->
-<link rel="stylesheet" href="{{ asset('CSS/Administrator/overview.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Administrator/overview.css') }}">
 
 <div class="row g-2 mb-3">
     <!-- Left Side: 2x2 Grid for Cards -->

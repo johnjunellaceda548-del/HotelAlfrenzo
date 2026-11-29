@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('CSS/Administrator/staff.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Administrator/staff.css') }}">
 
 <div class="d-flex flex-column gap-3 gap-sm-4 accman-page-container">
 

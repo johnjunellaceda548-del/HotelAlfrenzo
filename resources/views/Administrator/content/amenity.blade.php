@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('CSS/Administrator/amenity.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Administrator/amenity.css') }}">
 
 <div class="card border rounded p-3 p-sm-4 h-100 shadow-sm d-flex flex-column" style="background-color: #FAF8F5;">
     

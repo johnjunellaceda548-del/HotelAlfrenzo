@@ -1,6 +1,6 @@
 <!-- Reuse the overview CSS to keep the design consistent -->
-<link rel="stylesheet" href="{{ asset('CSS/Administrator/overview.css') }}">
-<link rel="stylesheet" href="{{ asset('CSS/Administrator/salerep.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Administrator/overview.css') }}">
+<link rel="stylesheet" href="{{ asset('css/Administrator/salerep.css') }}">
 
 <!-- Filter Bar for Sales Reports (Date, Month, Year) -->
 <div class="card border rounded p-3 mb-3 shadow-sm sales-reports-filter-bar" style="background-color: #443627; border-color: #443627;">
