@@ -121,7 +121,7 @@
     <div class="col-6 col-lg-3">
         <div class="card h-100 rounded p-2 p-sm-3 highlight-pink-flat">
             <h4 id="salesTotalRevenueTitle" class="text-dark mt-0 mb-1 mb-sm-2 fs-6" style="line-height: 1.25;">Total Revenue (Nov)</h4>
-            <div id="salesTotalRevenueValue" class="fs-4 fs-sm-3 fw-bold text-dark">₱124,500</div>
+            <div id="salesTotalRevenueValue" class="fs-4 fs-sm-3 fw-bold text-dark">₱000,000</div>
         </div>
     </div>
 
@@ -129,7 +129,7 @@
     <div class="col-6 col-lg-3">
         <div class="card h-100 rounded p-2 p-sm-3 highlight-pink-flat">
             <h4 class="text-dark mt-0 mb-1 mb-sm-2 fs-6" style="line-height: 1.25;">Avg. Daily Rate</h4>
-            <div id="salesAdrValue" class="fs-4 fs-sm-3 fw-bold text-dark">₱1,850</div>
+            <div id="salesAdrValue" class="fs-4 fs-sm-3 fw-bold text-dark">₱0,000</div>
         </div>
     </div>
 
@@ -137,7 +137,7 @@
     <div class="col-6 col-lg-3">
         <div class="card h-100 rounded p-2 p-sm-3 highlight-pink-flat">
             <h4 class="text-dark mt-0 mb-1 mb-sm-2 fs-6" style="line-height: 1.25;">Total Bookings</h4>
-            <div id="salesTotalBookingsValue" class="fs-4 fs-sm-3 fw-bold text-dark">86</div>
+            <div id="salesTotalBookingsValue" class="fs-4 fs-sm-3 fw-bold text-dark">0</div>
         </div>
     </div>
 
@@ -217,7 +217,7 @@
                 <h4 class="text-dark mt-0 mb-0 fs-6" style="line-height: 1.25;">Lost Revenue (Cancellations)</h4>
                 <span id="salesCancellationsBadge" class="badge bg-danger rounded-pill">5 Bookings</span>
             </div>
-            <div id="salesCancellationsLost" class="fs-4 fs-sm-3 fw-bold text-danger">-₱12,500</div>
+            <div id="salesCancellationsLost" class="fs-4 fs-sm-3 fw-bold text-danger">-₱00,000</div>
             <small class="text-dark mt-2 d-block" style="font-size: 0.8rem;">
                 *Potential revenue lost from cancelled reservations in this period.
             </small>
@@ -230,7 +230,7 @@
                 <h4 class="mt-0 mb-0 fs-6" style="color: #443627; font-weight: 600; line-height: 1.25;">Pending Payments</h4>
                 <span id="salesPendingGuestsBadge" class="badge rounded-pill" style="background-color: #443627; color: white;">3 Guests</span>
             </div>
-            <div id="salesPendingAmount" class="fs-4 fs-sm-3 fw-bold" style="color: #443627;">₱8,400</div>
+            <div id="salesPendingAmount" class="fs-4 fs-sm-3 fw-bold" style="color: #443627;">₱00,000</div>
             <small class="text-muted mt-2 d-block" style="font-size: 0.8rem;">
                 *Unsettled balances from Receptionist Billing pending payments table.
             </small>

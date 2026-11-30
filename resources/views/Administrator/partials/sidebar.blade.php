@@ -34,7 +34,7 @@
             <!-- Sales Reports -->
             <li class="nav-item w-100">
                 <a href="?section=salerep" class="nav-link sidebar-nav-link text-uppercase fw-bold {{ request('section') == 'salerep' ? 'active' : '' }}">
-                    SALES REPORTS
+                    SALES AND REPORTS
                 </a>
             </li>
             <!-- Activities Logs -->
