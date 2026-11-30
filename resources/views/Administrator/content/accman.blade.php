@@ -112,7 +112,7 @@
                             <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap staff-cell-actions">
                                 <div class="d-inline-flex align-items-center justify-content-center gap-1 gap-md-2">
                                     <button type="button"
-                                        class="btn btn-sm btn-outline-secondary btn-view-staff"
+                                        class="btn btn-sm btn-outline-secondary btn-view-staff d-md-none"
                                         title="View Employee Details"
                                         aria-label="View details for {{ $staff->first_name }} {{ $staff->last_name }}"
                                         data-bs-toggle="modal"
