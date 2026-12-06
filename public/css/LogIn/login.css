@@ -66,3 +66,31 @@ body {
     background-color: #5c4a36;
     color: #ffffff;
 }
+
+/* Staggered Form Choreography (Sequential Field Cascade) */
+@keyframes loginFieldCascadeIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.login-stagger {
+    animation-name: loginFieldCascadeIn;
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-delay: var(--login-stagger-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-stagger {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

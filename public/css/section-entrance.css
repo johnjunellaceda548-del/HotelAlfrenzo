@@ -1,0 +1,66 @@
+/* ========================================================
+   Staggered Entrance (Cascade) View Transitions
+   Applied exclusively to main content blocks on sidebar
+   section switches. Sidebar & topbar remain unaffected.
+   ======================================================== */
+
+@keyframes hotelSectionCascadeIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Pre-paint hide state (only active when a sidebar section transition is pending) */
+html.stagger-entrance-pending .receptionist-main-content > *,
+html.stagger-entrance-pending .admin-main-content > * {
+    opacity: 0;
+}
+
+/* Pre-paint hide for count-up target numbers before count-up.js initializes them to 0 */
+html.countup-pending #kpi-available,
+html.countup-pending #kpi-occupied,
+html.countup-pending #kpi-reserved,
+html.countup-pending #kpi-maintenance,
+html.countup-pending #admin-occupancy-count,
+html.countup-pending #admin-revenue-today,
+html.countup-pending #admin-checkins-today,
+html.countup-pending #admin-checkouts-today,
+html.countup-pending #salesTotalRevenueValue,
+html.countup-pending #salesAdrValue,
+html.countup-pending #salesTotalBookingsValue,
+html.countup-pending #monthlyTargetValue,
+html.countup-pending #admin-kpi-available,
+html.countup-pending #admin-kpi-occupied,
+html.countup-pending #admin-kpi-reserved,
+html.countup-pending #admin-kpi-maintenance {
+    visibility: hidden;
+}
+
+.stagger-entrance-item {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+}
+
+.stagger-entrance-item.stagger-entrance-active {
+    animation-name: hotelSectionCascadeIn;
+    animation-duration: 150ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-delay: var(--stagger-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.stagger-entrance-pending .receptionist-main-content > *,
+    html.stagger-entrance-pending .admin-main-content > *,
+    .stagger-entrance-item,
+    .stagger-entrance-item.stagger-entrance-active {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
+}

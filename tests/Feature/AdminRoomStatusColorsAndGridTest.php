@@ -50,9 +50,9 @@ class AdminRoomStatusColorsAndGridTest extends TestCase
         // Occupied: Orange #E87B2C background with white text/icon
         $response->assertSee('background-color: #E87B2C', false);
 
-        // Reserved: Lime Green #A8E036 background with dark contrasting text/icon
-        $response->assertSee('background-color: #A8E036', false);
-        $response->assertSee('color: #1c2a08', false);
+        // Reserved: Periwinkle Blue #809fe2 background with white text/icon (matching Receptionist Overview)
+        $response->assertSee('background-color: #809fe2', false);
+        $response->assertSee('color: #ffffff', false);
     }
 
     /**

@@ -1,5 +1,7 @@
 <!-- Scripts -->
     <script src="{{ asset('bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/section-entrance.js') }}"></script>
+    <script src="{{ asset('js/count-up.js') }}"></script>
     <!-- For the Auto Fetching of Rooms -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -113,6 +115,7 @@
             const formBookingId = document.getElementById('amenitiesFormBookingId');
             const amenitiesFormEl = document.getElementById('amenitiesForm');
             const amenityItemSelect = document.getElementById('amenityItemSelect');
+            const amenityCategorySelects = document.querySelectorAll('.amenity-category-select');
             const amenityQuantity = document.getElementById('amenityQuantity');
             const amenitySpecialReq = document.getElementById('amenitySpecialReq');
             const btnAddAmenityToList = document.getElementById('btnAddAmenityToList');
@@ -209,9 +212,9 @@
                 }
             }
 
-            function addAmenityFromInputs() {
-                if (!amenityItemSelect || !amenityItemSelect.value) return false;
-                const opt = amenityItemSelect.options[amenityItemSelect.selectedIndex];
+            function addAmenityFromSelect(selectEl) {
+                if (!selectEl || !selectEl.value) return false;
+                const opt = selectEl.options[selectEl.selectedIndex];
                 if (!opt || !opt.value) return false;
 
                 const id = opt.value;
@@ -246,7 +249,7 @@
                 renderSelectedAmenitiesList();
 
                 // Reset inputs for next selection so user can choose multiple amenities easily
-                amenityItemSelect.value = '';
+                selectEl.value = '';
                 if (amenityQuantity) amenityQuantity.value = 1;
                 if (amenitySpecialReq) amenitySpecialReq.value = '';
 
@@ -257,19 +260,32 @@
                 return true;
             }
 
-            if (amenityItemSelect) {
+            if (amenityCategorySelects.length > 0) {
+                amenityCategorySelects.forEach(function(selectEl) {
+                    selectEl.addEventListener('change', function() {
+                        addAmenityFromSelect(this);
+                    });
+                });
+            } else if (amenityItemSelect) {
                 amenityItemSelect.addEventListener('change', function() {
-                    addAmenityFromInputs();
+                    addAmenityFromSelect(this);
                 });
             }
 
             if (btnAddAmenityToList) {
                 btnAddAmenityToList.addEventListener('click', function() {
-                    if (!amenityItemSelect || !amenityItemSelect.value) {
-                        alert('Please choose an amenity from the dropdown first.');
-                        return;
+                    let added = false;
+                    amenityCategorySelects.forEach(function(selectEl) {
+                        if (selectEl.value) {
+                            added = addAmenityFromSelect(selectEl) || added;
+                        }
+                    });
+                    if (!added && amenityItemSelect && amenityItemSelect.value) {
+                        added = addAmenityFromSelect(amenityItemSelect);
                     }
-                    addAmenityFromInputs();
+                    if (!added) {
+                        alert('Please choose an amenity from one of the dropdowns first.');
+                    }
                 });
             }
 
@@ -331,6 +347,9 @@
             function resetAmenitiesModalState() {
                 selectedModalAmenities = [];
                 renderSelectedAmenitiesList();
+                amenityCategorySelects.forEach(function(selectEl) {
+                    selectEl.value = '';
+                });
                 if (amenityItemSelect) amenityItemSelect.value = '';
                 if (amenityQuantity) amenityQuantity.value = 1;
                 if (amenitySpecialReq) amenitySpecialReq.value = '';
@@ -395,9 +414,14 @@
 
             if (amenitiesFormEl) {
                 amenitiesFormEl.addEventListener('submit', function(e) {
-                    // If an amenity is selected in the dropdown but hasn't been added yet, add it
+                    // If an amenity is selected in any dropdown but hasn't been added yet, add it
+                    amenityCategorySelects.forEach(function(selectEl) {
+                        if (selectEl.value) {
+                            addAmenityFromSelect(selectEl);
+                        }
+                    });
                     if (amenityItemSelect && amenityItemSelect.value) {
-                        addAmenityFromInputs();
+                        addAmenityFromSelect(amenityItemSelect);
                     }
 
                     if (!amenityRoomSelect || !amenityRoomSelect.value) {
@@ -1009,10 +1033,17 @@
 
             function pad(n) { return String(n).padStart(2, '0'); }
 
-            // Shows or hides the red message above the Current blocks list
+            // Displays validation messages as a temporary overlay without shifting modal content
             function showMessage(text) {
-                message.textContent = text;
-                message.classList.toggle('d-none', !text);
+                if (!text) {
+                    return;
+                }
+                if (typeof window.showReceptionistNotification === 'function') {
+                    window.showReceptionistNotification(text, 'danger');
+                } else if (message) {
+                    message.textContent = text;
+                    message.classList.remove('d-none');
+                }
             }
 
             // Tells the receptionist what is selected
@@ -1227,6 +1258,10 @@
                 'kpi-maintenance': kpi.maintenance,
             };
             Object.keys(fields).forEach(function (id) {
+                if (window.HotelCountUp && window.HotelCountUp.isHolding(id)) {
+                    window.HotelCountUp.updateTarget(id, fields[id]);
+                    return;
+                }
                 var el = document.getElementById(id);
                 if (el) { el.textContent = fields[id]; }
             });
@@ -1292,7 +1327,7 @@
                         var timesContainer = card.querySelector('.room-times-text');
                         if (timesContainer) {
                             counterEl = document.createElement('div');
-                            counterEl.className = 'room-overdue-counter text-danger fw-bold mt-1';
+                            counterEl.className = 'room-overdue-counter text-danger fw-bold';
                             counterEl.setAttribute('data-checkout', checkoutStr);
                             counterEl.innerHTML = '<span class="overdue-label">Overdue:</span> <span class="overdue-timer">00:00:00</span>';
                             timesContainer.appendChild(counterEl);
@@ -1407,11 +1442,9 @@
                     hoverHtml +
                 '</div>' +
                 '<div class="room-card-body">' +
-                    '<div class="d-flex justify-content-between align-items-baseline mb-2">' +
+                    '<div class="room-card-left">' +
                         '<h6 class="room-number-heading">Room ' + roomNumStr + '</h6>' +
-                    '</div>' +
-                    '<div class="d-flex justify-content-between align-items-center mt-auto">' +
-                        '<div>' + badgeHtml + '</div>' +
+                        '<div class="room-status-wrap">' + badgeHtml + '</div>' +
                     '</div>' +
                 '</div>';
 
@@ -1606,12 +1639,12 @@
                             timesEl.className = 'room-times-text text-end room-blocking-period';
                             timesEl.textContent = periodText;
                         } else {
-                            var footerEl = card.querySelector('.room-card-body .d-flex.mt-auto');
-                            if (footerEl) {
+                            var bodyEl = card.querySelector('.room-card-body');
+                            if (bodyEl) {
                                 var newTimesEl = document.createElement('div');
                                 newTimesEl.className = 'room-times-text text-end room-blocking-period';
                                 newTimesEl.textContent = periodText;
-                                footerEl.appendChild(newTimesEl);
+                                bodyEl.appendChild(newTimesEl);
                             }
                         }
                     }
@@ -1628,12 +1661,12 @@
                             timesEl.className = 'room-times-text text-end';
                             timesEl.innerHTML = timesHtml;
                         } else {
-                            var footerEl = card.querySelector('.room-card-body .d-flex.mt-auto');
-                            if (footerEl) {
+                            var bodyEl = card.querySelector('.room-card-body');
+                            if (bodyEl) {
                                 var newTimesEl = document.createElement('div');
                                 newTimesEl.className = 'room-times-text text-end';
                                 newTimesEl.innerHTML = timesHtml;
-                                footerEl.appendChild(newTimesEl);
+                                bodyEl.appendChild(newTimesEl);
                             }
                         }
                     }
@@ -1645,12 +1678,12 @@
                         timesEl = null;
                     }
                     if (arrivalText) {
-                        var footerEl = card.querySelector('.room-card-body .d-flex.mt-auto');
-                        if (footerEl) {
+                        var bodyEl = card.querySelector('.room-card-body');
+                        if (bodyEl) {
                             var arrivalEl = document.createElement('div');
                             arrivalEl.className = 'room-times-text text-end room-reservation-arrival';
                             arrivalEl.innerHTML = '<div><span class="text-muted">Arrival:</span></div><div>' + arrivalText + '</div>';
-                            footerEl.appendChild(arrivalEl);
+                            bodyEl.appendChild(arrivalEl);
                         }
                     }
                 } else if (newStatus === 'available') {
@@ -1761,7 +1794,7 @@
 
             // Generate a signature to avoid unnecessary DOM operations if nothing changed
             var signature = JSON.stringify(amenities.map(function (a) {
-                return [a.id, a.name, a.price, a.charged, a.offered];
+                return [a.id, a.name, a.category || 'items', a.price, a.charged, a.offered];
             }));
 
             if (signature === lastAmenitiesSignature) {
@@ -1769,25 +1802,26 @@
             }
             lastAmenitiesSignature = signature;
 
-            // 1. Update the CHOOSE AMENITY dropdown in the Add Amenities modal
-            var selectEl = document.getElementById('amenityItemSelect');
-            if (selectEl) {
+            function populateAmenitySelect(selectEl, list, placeholderText, emptyText) {
+                if (!selectEl) return;
                 var currentVal = selectEl.value;
-                var html = '<option value="" disabled' + (!currentVal ? ' selected' : '') + '>-- Choose an amenity --</option>';
+                var html = '<option value="" disabled' + (!currentVal ? ' selected' : '') + '>' + placeholderText + '</option>';
 
-                if (amenities.length === 0) {
-                    html += '<option value="" disabled>No amenities available</option>';
+                if (list.length === 0) {
+                    html += '<option value="" disabled>' + emptyText + '</option>';
                 } else {
                     var hasCurrent = false;
-                    amenities.forEach(function (amenity) {
+                    list.forEach(function (amenity) {
                         var isSelected = String(amenity.id) === String(currentVal);
                         if (isSelected) hasCurrent = true;
                         var price = Number(amenity.price);
                         var charged = amenity.charged || 'item';
+                        var category = amenity.category || 'items';
                         html += '<option value="' + amenity.id + '"' +
                             ' data-price="' + price + '"' +
                             ' data-name="' + escapeHtml(amenity.name) + '"' +
                             ' data-charged="' + escapeHtml(charged) + '"' +
+                            ' data-category="' + escapeHtml(category) + '"' +
                             (isSelected ? ' selected' : '') + '>' +
                             escapeHtml(amenity.name) + ' (₱' + formatMoney(price) + ' per ' + escapeHtml(charged) + ')' +
                             '</option>';
@@ -1798,6 +1832,39 @@
                     }
                 }
                 selectEl.innerHTML = html;
+            }
+
+            // 1. Update the three category dropdowns in the Add Amenities modal
+            var itemsSelect = document.getElementById('amenityItemsSelect');
+            var breakfastSelect = document.getElementById('amenityBreakfastSelect');
+            var drinksSelect = document.getElementById('amenityDrinksSelect');
+
+            if (itemsSelect || breakfastSelect || drinksSelect) {
+                populateAmenitySelect(
+                    itemsSelect,
+                    amenities.filter(function (a) { return (a.category || 'items') === 'items'; }),
+                    '-- Choose an item --',
+                    'No items available'
+                );
+                populateAmenitySelect(
+                    breakfastSelect,
+                    amenities.filter(function (a) { return (a.category || 'items') === 'breakfast'; }),
+                    '-- Choose a breakfast --',
+                    'No breakfast available'
+                );
+                populateAmenitySelect(
+                    drinksSelect,
+                    amenities.filter(function (a) { return (a.category || 'items') === 'drinks'; }),
+                    '-- Choose a drink --',
+                    'No drinks available'
+                );
+            } else {
+                populateAmenitySelect(
+                    document.getElementById('amenityItemSelect'),
+                    amenities,
+                    '-- Choose an amenity --',
+                    'No amenities available'
+                );
             }
 
             // 2. Update the Add Amenities to booking modal list (if present)

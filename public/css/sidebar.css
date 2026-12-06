@@ -10,6 +10,21 @@
     border-right: 1px solid rgba(0, 0, 0, 0.1);
     box-sizing: border-box;
     --bs-offcanvas-bg: var(--hotel-brown);
+    contain: layout style;
+}
+
+/* Topbar stability: isolate layout/style and keep clock digits fixed-width */
+.receptionist-topbar,
+.admin-topbar {
+    contain: layout style;
+    flex-shrink: 0;
+}
+
+.receptionist-topbar #current-date,
+.receptionist-topbar #current-time,
+.admin-topbar #current-date,
+.admin-topbar #current-time {
+    font-variant-numeric: tabular-nums;
 }
 
 /* Responsive Offcanvas Behavior */
@@ -92,14 +107,22 @@
     border-radius: var(--radius-nav-link, 8px);
     font-size: clamp(0.78rem, 0.86vw, 0.92rem);
     letter-spacing: 0.04em;
+    line-height: 1.35;
+    box-sizing: border-box;
+    border: 0;
+    margin: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    overflow: visible;
+    text-overflow: clip;
     text-decoration: none;
     display: block;
     position: relative;
     z-index: 2; /* Sits above the sliding indicator */
     transition:
         background-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.15s ease;
+        color 0.2s ease;
 }
 /* Navigation Link Hover Effect */
 .sidebar-nav-link:hover:not(.active) {
@@ -119,6 +142,7 @@
     background-color: transparent !important;
     box-shadow: none !important;
     color: var(--hotel-brown) !important;
+    transition: color 0.2s ease;
 }
 
 .sidebar-nav-list.has-sliding-indicator .sidebar-nav-link.active:hover {

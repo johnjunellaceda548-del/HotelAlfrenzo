@@ -1,5 +1,3 @@
-<link href="{{ asset('css/sidebar.css') }}" rel="stylesheet">
-
 <!-- Sidebar -->
 <aside class="app-sidebar offcanvas-md offcanvas-start d-flex flex-column h-100 py-3 px-2 flex-shrink-0" id="sidebarMenu" tabindex="-1" aria-labelledby="sidebarMenuLabel" style="background-color: #6A4435;">
     

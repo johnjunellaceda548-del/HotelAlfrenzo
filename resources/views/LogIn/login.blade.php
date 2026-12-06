@@ -23,33 +23,33 @@
     <div class="login-card">
         
         <!-- Logo Section -->
-        <div class="logo-container">
+        <div class="logo-container login-stagger" style="--login-stagger-delay: 0ms;">
             <img src="{{ asset('images/logo.png') }}" alt="Alfrenzo's Hotel Logo" class="login-logo">
         </div>
         
         <!-- Welcome Back Text -->
-        <h4 class="text-center welcome-text mb-4">Welcome Back!</h4>
+        <h4 class="text-center welcome-text mb-4 login-stagger" style="--login-stagger-delay: 0ms;">Welcome Back!</h4>
         
         <form method="POST" action="{{ url('/login') }}">
             @csrf
 
             <!-- Display Login Errors -->
             @if(session('error'))
-                <div class="alert alert-danger py-2">{{ session('error') }}</div>
+                <div class="alert alert-danger py-2 login-stagger" style="--login-stagger-delay: 50ms;">{{ session('error') }}</div>
             @endif
             @if(session('success'))
-                <div class="alert alert-success py-2">{{ session('success') }}</div>
+                <div class="alert alert-success py-2 login-stagger" style="--login-stagger-delay: 50ms;">{{ session('success') }}</div>
             @endif
             @error('username')
-                <div class="alert alert-danger py-2">{{ $message }}</div>
+                <div class="alert alert-danger py-2 login-stagger" style="--login-stagger-delay: 50ms;">{{ $message }}</div>
             @enderror
 
-            <div class="mb-3">
+            <div class="mb-3 login-stagger" style="--login-stagger-delay: 50ms;">
                 <label for="username" class="form-label">Username:</label>
                 <input type="text" class="form-control" id="username" name="username" value="{{ old('username') }}" required autofocus>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-4 login-stagger" style="--login-stagger-delay: 100ms;">
                 <label for="password" class="form-label">Password:</label>
                 <div class="position-relative">
                     <input type="password" class="form-control pe-5" id="password" name="password" required>
@@ -67,7 +67,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-custom w-100">Log In</button>
+            <button type="submit" class="btn btn-custom w-100 login-stagger" style="--login-stagger-delay: 150ms;">Log In</button>
         </form>
     </div>
 
@@ -83,6 +83,18 @@
             eyeIconOpen.classList.toggle('d-none', isPassword);
             eyeIconSlash.classList.toggle('d-none', !isPassword);
             this.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+            const items = document.querySelectorAll('.login-card .login-stagger');
+            items.forEach(function (el) {
+                el.classList.remove('login-stagger');
+                void el.offsetWidth;
+                el.classList.add('login-stagger');
+            });
         });
     </script>
 

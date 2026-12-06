@@ -229,3 +229,21 @@
     background-color: #443627 !important;
     border-color: #C47D65 !important;
 }
+
+/* Add Amenities topbar button (loaded in head to prevent unstyled button flash) */
+.receptionist-topbar .btn-add-amenities,
+.btn-add-amenities {
+    background-color: #443627;
+    color: #ffffff;
+    border: 1px solid #C47D65;
+    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.receptionist-topbar .btn-add-amenities:hover,
+.receptionist-topbar .btn-add-amenities:focus,
+.btn-add-amenities:hover,
+.btn-add-amenities:focus {
+    background-color: #B86B52;
+    color: #ffffff;
+    border-color: #C47D65;
+}

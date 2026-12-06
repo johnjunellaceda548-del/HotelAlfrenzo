@@ -47,15 +47,15 @@
             </div>
         </div>
 
-        <!-- Reserved (Lime Green #A8E036 background with dark contrasting text and icon) -->
+        <!-- Reserved (Periwinkle Blue #809fe2 background with white text and icon, matching Receptionist Overview) -->
         <div class="col-6 col-xl-3">
-            <div class="kpi-card rooms-kpi-card kpi-card-reserved p-2 p-sm-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0" style="background-color: #A8E036 !important; background: #A8E036 !important; color: #1c2a08;">
+            <div class="kpi-card rooms-kpi-card kpi-card-reserved p-2 p-sm-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0 text-white" style="background-color: #809fe2 !important; background: #809fe2 !important;">
                 <div class="rooms-kpi-text">
-                    <div class="kpi-card-title text-uppercase mb-1 mb-sm-2 fw-bold" style="color: #1c2a08; opacity: 0.9;">Reserved</div>
-                    <div class="kpi-card-number fw-bold" id="admin-kpi-reserved" style="color: #1c2a08;">{{ $reservedRooms ?? 0 }}</div>
+                    <div class="kpi-card-title text-uppercase mb-1 mb-sm-2 fw-bold text-white" style="color: #ffffff; opacity: 0.9;">Reserved</div>
+                    <div class="kpi-card-number fw-bold text-white" id="admin-kpi-reserved" style="color: #ffffff;">{{ $reservedRooms ?? 0 }}</div>
                 </div>
-                <div class="kpi-icon-box rounded-circle border border-2" style="background-color: rgba(28, 42, 8, 0.12); border-color: #1c2a08 !important;">
-                    <img src="{{ asset('icons/bookmark.svg') }}" alt="Reserved" width="24" height="24" style="filter: brightness(0) saturate(100%) invert(13%) sepia(28%) saturate(1478%) hue-rotate(42deg) brightness(96%) contrast(97%);">
+                <div class="kpi-icon-box rounded-circle border border-2 border-white text-white" style="background-color: rgba(255, 255, 255, 0.18); border-color: #ffffff !important;">
+                    <img src="{{ asset('icons/bookmark.svg') }}" alt="Reserved" width="24" height="24" style="filter: brightness(0) invert(1);">
                 </div>
             </div>
         </div>

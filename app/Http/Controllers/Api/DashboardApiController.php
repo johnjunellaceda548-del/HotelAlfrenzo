@@ -258,6 +258,7 @@ class DashboardApiController
             'id' => $a->id,
             'name' => $a->name,
             'item_name' => $a->name,
+            'category' => $a->category ?? 'items',
             'price' => (float) $a->price,
             'price_formatted' => number_format((float) $a->price, 2),
             'charged' => $a->charged ?? 'item',

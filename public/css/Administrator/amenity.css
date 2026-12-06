@@ -3,17 +3,17 @@
  * Change these values freely in the code to resize the cubes:
  * ======================================================== */
 :root {
-    --amenity-cube-size: 70px; /* Table cube size (width & height) */
-    --amenity-cube-radius: 10px; /* Cube corner roundness (8px–12px) */
+    --amenity-cube-size: 90px; /* Table cube size (width & height) */
+    --amenity-cube-radius: 5px; /* Cube corner roundness (8px–12px) */
     --amenity-preview-size: 64px; /* Add & Edit modal preview size */
-    --amenity-preview-radius: 10px; /* Modal preview corner roundness (8px–12px) */
+    --amenity-preview-radius: 5px; /* Modal preview corner roundness (8px–12px) */
 }
 
 .amenities-table {
     width: 100%;
-    min-width: 540px;
+    min-width: 0;
     font-size: 0.92rem;
-    table-layout: auto;
+    table-layout: fixed;
     background-color: #FAF8F5;
 }
 
@@ -41,28 +41,31 @@
 }
 
 .amenities-table .col-amenity {
-    width: 32%;
-    min-width: 130px;
+    width: 28%;
 }
 
 .amenities-table .col-price {
     width: 18%;
-    min-width: 90px;
 }
 
 .amenities-table .col-charged {
-    width: 18%;
-    min-width: 95px;
+    width: 22%;
 }
 
 .amenities-table .col-offered {
     width: 14%;
-    min-width: 80px;
 }
 
 .amenities-table .col-actions {
     width: 18%;
-    min-width: 135px;
+}
+
+.amenity-charged {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.35;
 }
 
 .amenity-name {
@@ -99,23 +102,31 @@
     flex-shrink: 0;
 }
 
-/* Scrollable Amenities Table Container */
+/* Container for all three amenity category tables (Items, Breakfast, Drinks) */
+.amenities-sections-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.amenity-category-section {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Non-scrolling Amenities Table Container */
 .amenities-table-wrapper {
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    max-height: max(220px, calc(100dvh - 220px));
     overflow: hidden;
     position: relative;
 }
 
 .amenities-table-wrapper .table-responsive {
     flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: auto;
-    max-height: inherit;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 #f8f9fa;
+    overflow-x: visible;
+    overflow-y: visible;
+    max-height: none;
 }
 
 /* Custom Scrollbar for Webkit */
@@ -249,23 +260,19 @@
     }
 
     .amenities-table .col-amenity {
-        width: 44%;
-        min-width: 130px;
+        width: 34%;
     }
 
     .amenities-table .col-price {
-        width: 20%;
-        min-width: 75px;
+        width: 22%;
     }
 
     .amenities-table .col-charged {
-        width: 20%;
-        min-width: 80px;
+        width: 26%;
     }
 
     .amenities-table .col-offered {
-        width: 16%;
-        min-width: 65px;
+        width: 18%;
     }
 
     .amenities-table .form-check-input {
@@ -319,7 +326,7 @@
 
 @media (max-width: 575.98px) {
     :root {
-        --amenity-cube-size: 48px;
+        --amenity-cube-size: 68px;
     }
 
     .amenities-table {

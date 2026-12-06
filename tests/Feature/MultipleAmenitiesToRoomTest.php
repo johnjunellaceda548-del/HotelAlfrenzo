@@ -250,9 +250,13 @@ class MultipleAmenitiesToRoomTest extends TestCase
         $response = $this->get('/dashboardreceptionist');
         $response->assertOk();
 
-        // CHOOSE AMENITY dropdown label and element
-        $response->assertSee('CHOOSE AMENITY');
-        $response->assertSee('id="amenityItemSelect"', false);
+        // Three category dropdowns (Items, Breakfast, Drinks)
+        $response->assertSee('ITEMS');
+        $response->assertSee('BREAKFAST');
+        $response->assertSee('DRINKS');
+        $response->assertSee('id="amenityItemsSelect"', false);
+        $response->assertSee('id="amenityBreakfastSelect"', false);
+        $response->assertSee('id="amenityDrinksSelect"', false);
 
         // Beside it: Selected Amenities List and related elements
         $response->assertSee('SELECTED AMENITIES LIST');

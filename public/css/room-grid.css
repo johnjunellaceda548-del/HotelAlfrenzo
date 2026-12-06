@@ -263,3 +263,114 @@
     color: #fff;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
+
+/* Receptionist Overview Room Status Grid: lock all cards to original Available card dimensions */
+.receptionist-main-content #hotelRoomGrid {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(clamp(13.5rem, 16vw, 19rem), 1fr)
+    );
+    align-items: start;
+}
+
+.receptionist-main-content #hotelRoomGrid .hotel-room-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: clamp(11.65rem, 14vw, 15.85rem);
+    min-height: clamp(11.65rem, 14vw, 15.85rem);
+    max-height: clamp(11.65rem, 14vw, 15.85rem);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-image-wrapper {
+    flex-shrink: 0;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(0.55rem, 0.8vw, 0.9rem) clamp(0.7rem, 0.95vw, 1.05rem);
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 0.5rem;
+    overflow: hidden;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-card-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-status-wrap {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-number-heading {
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-status-badge {
+    display: inline-block;
+    max-width: 100%;
+    font-size: clamp(0.65rem, 0.72vw, 0.78rem);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-times-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0.12rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: clamp(0.62rem, 0.68vw, 0.74rem);
+    line-height: 1.2;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-times-text > div {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-blocking-period {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    align-self: center;
+    max-width: 100%;
+    font-size: clamp(0.62rem, 0.68vw, 0.74rem);
+    line-height: 1.2;
+    white-space: normal;
+    overflow: hidden;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-overdue-counter {
+    font-size: inherit;
+    line-height: 1.2;
+    margin-top: 0 !important;
+}
+
+.receptionist-main-content #hotelRoomGrid .room-overdue-counter .overdue-label {
+    font-size: inherit;
+}

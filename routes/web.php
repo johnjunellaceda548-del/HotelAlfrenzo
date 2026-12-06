@@ -69,7 +69,7 @@ Route::post('/login', function (Request $request) {
             'user_id' => $admin->username,
         ]);
 
-        return redirect('/admindashboard');
+        return redirect('/admindashboard')->with('trigger_section_entrance', true);
     }
 
     // 2. Check Receptionist credentials (Staff model from Account Management)
@@ -124,7 +124,7 @@ Route::post('/login', function (Request $request) {
             // Record Receptionist Login activity exclusively
             ActivityLogService::logLogin($staff, $request);
 
-            return redirect('/dashboardreceptionist');
+            return redirect('/dashboardreceptionist')->with('trigger_section_entrance', true);
         }
     }
 
@@ -441,10 +441,13 @@ Route::post('/amenities/store', function (Request $request) {
     // 1. Validate the incoming data from the form
     $validated = $request->validate([
         'name' => 'required|string|max:255',
+        'category' => 'nullable|string|in:items,breakfast,drinks',
         'price' => 'required|numeric',
         'charged' => 'required|string|max:255',
         'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
     ]);
+
+    $validated['category'] = $validated['category'] ?? 'items';
 
     // 2. Process image upload if provided
     if ($request->hasFile('image') && $request->file('image')->isValid()) {
@@ -480,12 +483,17 @@ Route::post('/amenities/store', function (Request $request) {
 Route::put('/amenities/{id}/update', function (Request $request, $id) {
     $validated = $request->validate([
         'name' => 'required|string|max:255',
+        'category' => 'nullable|string|in:items,breakfast,drinks',
         'price' => 'required|numeric',
         'charged' => 'required|string|max:255',
         // Original: 'offered' => 'required|boolean',
         'offered' => 'nullable|boolean',
         'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
     ]);
+
+    if (empty($validated['category'])) {
+        unset($validated['category']);
+    }
 
     if (! array_key_exists('offered', $validated) || $validated['offered'] === null) {
         unset($validated['offered']);

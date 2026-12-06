@@ -17,7 +17,7 @@
                     <!-- End of Topbar -->
 
                     <!-- Page Content -->
-                    <main class="p-3 p-xl-4 flex-grow-1 overflow-y-auto overflow-x-hidden" style="background-color: #f8f9fa;">
+                    <main class="p-3 p-xl-4 flex-grow-1 overflow-y-auto overflow-x-hidden receptionist-main-content" style="background-color: #f8f9fa;">
                         @yield('billing-content')
                     </main>
                     <!-- End of Page Content -->
@@ -25,6 +25,9 @@
                 <!-- End of Main Content Area -->
             </div>
         </div>
+
+        <!-- Notification Overlay -->
+        @include('Receptionist.partials.notifications')
 
         <!-- Scripts -->
         @include('Receptionist.partials.scripts')

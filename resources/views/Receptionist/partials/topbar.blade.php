@@ -2,21 +2,21 @@
 @php
     $displayReceptionistUsername = $receptionistUsername ?? (session('staff_id') ? \App\Models\Staff::find(session('staff_id'))?->username : null) ?? session('staff_username') ?? 'Receptionist';
 @endphp
-<header class="bg-white border-bottom shadow-sm px-4 py-3 d-flex justify-content-between align-items-center receptionist-topbar" style="background-color: #6A4435 !important; border-bottom: 1px solid rgba(245, 247, 223, 0.2) !important;">
-    <div>
+<header class="bg-white border-bottom shadow-sm px-4 py-3 d-flex justify-content-between align-items-center gap-3 receptionist-topbar" style="background-color: #6A4435 !important; border-bottom: 1px solid rgba(245, 247, 223, 0.2) !important;">
+    <div style="min-width: 0; flex: 1 1 auto;">
         <!-- Welcoming Greeting -->
-        <h4 class="mb-0 fw-bold text-dark" style="font-size: clamp(1.1rem, 1.3vw, 1.45rem); letter-spacing: -0.01em; color: #FAF8F5 !important;">
+        <h4 class="mb-0 fw-bold text-dark text-truncate receptionist-topbar-greeting" style="font-size: clamp(1.1rem, 1.3vw, 1.45rem); letter-spacing: -0.01em; color: #FAF8F5 !important;">
             Good day, {{ $displayReceptionistUsername }}!
         </h4>
     </div>
     
     <!-- Header Action Buttons -->
-    <div class="d-flex align-items-center gap-2 gap-sm-3">
+    <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
         <!-- Date and Time (live, Manila time) -->
-        <div class="px-3 py-2 rounded shadow-sm fw-bold small" style="background-color: #443627; border: 1px solid #443627; color: #FAF8F5;">
+        <div class="px-3 py-2 rounded shadow-sm fw-bold small text-nowrap" style="background-color: #443627; border: 1px solid #443627; color: #FAF8F5;">
             <span id="current-date" style="color: #FAF8F5;" data-format="{{ $dateFormat ?? 'M d, Y' }}">{{ \App\Services\SystemFormatService::formatDate(now()) }}</span>
         </div>
-        <div class="px-3 py-2 rounded shadow-sm fw-bold small" style="background-color: #443627; border: 1px solid #443627; color: #FAF8F5;">
+        <div class="px-3 py-2 rounded shadow-sm fw-bold small text-nowrap" style="background-color: #443627; border: 1px solid #443627; color: #FAF8F5;">
             <span id="current-time" style="color: #FAF8F5;" data-format="{{ $timeFormat ?? 'h:i A' }}">{{ \App\Services\SystemFormatService::formatTime(now()) }}</span>
         </div>
         
@@ -106,30 +106,64 @@
                             <div id="amenitiesHiddenInputsContainer"></div>
 
                             <div class="row g-3 mb-3">
-                                <!-- Left Column: CHOOSE AMENITY & Input Controls -->
+                                <!-- Left Column: Three Category Dropdowns (Items, Breakfast, Drinks) -->
                                 <div class="col-md-6 d-flex flex-column justify-content-between">
+                                    @php
+                                        $modalAmenities = isset($availableAmenities)
+                                            ? collect($availableAmenities)->filter(fn($a) => (bool) ($a->offered ?? $a->is_available ?? false))
+                                            : \App\Models\Amenity::where('offered', true)->get();
+
+                                        $modalAmenityCategories = [
+                                            [
+                                                'key' => 'items',
+                                                'id' => 'amenityItemsSelect',
+                                                'label' => 'ITEMS',
+                                                'placeholder' => '-- Choose an item --',
+                                                'empty' => 'No items available',
+                                                'records' => $modalAmenities->filter(fn($a) => ($a->category ?? 'items') === 'items'),
+                                            ],
+                                            [
+                                                'key' => 'breakfast',
+                                                'id' => 'amenityBreakfastSelect',
+                                                'label' => 'BREAKFAST',
+                                                'placeholder' => '-- Choose a breakfast --',
+                                                'empty' => 'No breakfast available',
+                                                'records' => $modalAmenities->filter(fn($a) => ($a->category ?? 'items') === 'breakfast'),
+                                            ],
+                                            [
+                                                'key' => 'drinks',
+                                                'id' => 'amenityDrinksSelect',
+                                                'label' => 'DRINKS',
+                                                'placeholder' => '-- Choose a drink --',
+                                                'empty' => 'No drinks available',
+                                                'records' => $modalAmenities->filter(fn($a) => ($a->category ?? 'items') === 'drinks'),
+                                            ],
+                                        ];
+                                    @endphp
+
                                     <div>
-                                        <div class="mb-3">
-                                            <label for="amenityItemSelect" class="form-label fw-bold small text-secondary">CHOOSE AMENITY</label>
-                                            <select class="form-select" id="amenityItemSelect" name="amenity_id">
-                                                <option value="" disabled selected>-- Choose an amenity --</option>
-                                                @php
-                                                    $modalAmenities = isset($availableAmenities)
-                                                        ? collect($availableAmenities)->filter(fn($a) => (bool) ($a->offered ?? $a->is_available ?? false))
-                                                        : \App\Models\Amenity::where('offered', true)->get();
-                                                @endphp
-                                                @forelse($modalAmenities as $amenityItem)
-                                                    <option value="{{ $amenityItem->id }}" data-price="{{ $amenityItem->price }}" data-name="{{ $amenityItem->name }}" data-charged="{{ $amenityItem->charged ?? 'item' }}">
-                                                        {{ $amenityItem->name }} (₱{{ number_format($amenityItem->price, 2) }} per {{ $amenityItem->charged ?? 'item' }})
-                                                    </option>
-                                                @empty
-                                                    <option value="" disabled>No amenities available</option>
-                                                @endforelse
-                                            </select>
-                                        </div>
+                                        @foreach($modalAmenityCategories as $cat)
+                                            <div class="mb-2">
+                                                <label for="{{ $cat['id'] }}" class="form-label fw-bold small text-secondary mb-1">{{ $cat['label'] }}</label>
+                                                <select class="form-select form-select-sm amenity-category-select" id="{{ $cat['id'] }}" data-category="{{ $cat['key'] }}">
+                                                    <option value="" disabled selected>{{ $cat['placeholder'] }}</option>
+                                                    @forelse($cat['records'] as $amenityItem)
+                                                        <option value="{{ $amenityItem->id }}"
+                                                                data-price="{{ $amenityItem->price }}"
+                                                                data-name="{{ $amenityItem->name }}"
+                                                                data-charged="{{ $amenityItem->charged ?? 'item' }}"
+                                                                data-category="{{ $cat['key'] }}">
+                                                            {{ $amenityItem->name }} (₱{{ number_format($amenityItem->price, 2) }} per {{ $amenityItem->charged ?? 'item' }})
+                                                        </option>
+                                                    @empty
+                                                        <option value="" disabled>{{ $cat['empty'] }}</option>
+                                                    @endforelse
+                                                </select>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">
-                                        Selecting an amenity automatically adds it to the list. You can select multiple amenities in this session before confirming.
+                                    <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                                        Selecting an option from Items, Breakfast, or Drinks automatically adds it to the list. You can select multiple amenities in this session before confirming.
                                     </div>
                                 </div>
 
@@ -378,20 +412,6 @@
 </div>
 
 <style>
-    /* Add Amenities button: inverted BOOK NOW colors on hover */
-    .btn-add-amenities {
-        background-color: #443627;
-        color: #ffffff;
-        border: 1px solid #C47D65;
-        transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
-    }
-    .btn-add-amenities:hover,
-    .btn-add-amenities:focus {
-        background-color: #B86B52;
-        color: #ffffff;
-        border-color: #C47D65;
-    }
-
     /* Booking Process pop-up modal: Consistent grid layout for available room selections */
     #bn_room_buttons,
     .bn-room-grid {

@@ -27,7 +27,7 @@
                     <div class="kpi-card p-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0 text-white" style="background-color: #2BAB2B !important; background: #2BAB2B !important;">
                         <div>
                             <div class="kpi-card-title text-uppercase mb-2 text-white" style="color: #ffffff; opacity: 0.95;">Available</div>
-                            <div class="kpi-card-number text-white fw-bold" id="kpi-available" style="color: #ffffff;">{{ $availableRooms }}</div>
+                            <div class="kpi-card-number text-white fw-bold" id="kpi-available" style="color: #ffffff;">{{ $availableRooms ?? 0 }}</div>
                         </div>
                         <div class="kpi-icon-box rounded-circle border border-2 border-white text-white" style="background-color: rgba(255, 255, 255, 0.18); border-color: #ffffff !important;">
                             <img src="{{ asset('icons/check.svg') }}" alt="Available" width="28" height="28" style="filter: brightness(0) invert(1);">
@@ -40,7 +40,7 @@
                     <div class="kpi-card p-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0 text-white" style="background-color: #E87B2C !important; background: #E87B2C !important;">
                         <div>
                             <div class="kpi-card-title text-uppercase mb-2 text-white" style="color: #ffffff; opacity: 0.95;">Occupied</div>
-                            <div class="kpi-card-number text-white fw-bold" id="kpi-occupied" style="color: #ffffff;">{{ $occupiedRooms }}</div>
+                            <div class="kpi-card-number text-white fw-bold" id="kpi-occupied" style="color: #ffffff;">{{ $occupiedRooms ?? 0 }}</div>
                         </div>
                         <div class="kpi-icon-box rounded-circle border border-2 border-white text-white" style="background-color: rgba(255, 255, 255, 0.18); border-color: #ffffff !important;">
                             <img src="{{ asset('icons/person.svg') }}" alt="Occupied" width="28" height="28" style="filter: brightness(0) invert(1);">
@@ -53,10 +53,10 @@
                     <div class="kpi-card p-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0" style="background-color: #A8E036 !important; background: #809fe2 !important; color: #1c2a08;">
                         <div>
                             <div class="kpi-card-title text-uppercase mb-2 fw-bold" style="color: #ffffff; opacity: 0.9;">Reserved</div>
-                            <div class="kpi-card-number fw-bold" id="kpi-reserved" style="color: #ffffff;">{{ $reservedRooms }}</div>
+                            <div class="kpi-card-number fw-bold" id="kpi-reserved" style="color: #ffffff;">{{ $reservedRooms ?? 0 }}</div>
                         </div>
-                        <div class="kpi-icon-box rounded-circle border border-2" style="background-color: rgba(28, 42, 8, 0.12); border-color: #1c2a08 !important;">
-                            <img src="{{ asset('icons/bookmark.svg') }}" alt="Reserved" width="24" height="24" style="filter: brightness(0) saturate(100%) invert(13%) sepia(28%) saturate(1478%) hue-rotate(42deg) brightness(96%) contrast(97%);">
+                        <div class="kpi-icon-box rounded-circle border border-2 border-white text-white" style="background-color: rgba(255, 255, 255, 0.18); border-color: #ffffff !important;">
+                            <img src="{{ asset('icons/bookmark.svg') }}" alt="Reserved" width="24" height="24" style="filter: brightness(0) invert(1);">
                         </div>
                     </div>
                 </div>
@@ -66,7 +66,7 @@
                     <div class="kpi-card p-3 d-flex justify-content-between align-items-center h-100 shadow-sm border-0 text-white" style="background-color: #A34665 !important; background: #A34665 !important;">
                         <div>
                             <div class="kpi-card-title text-uppercase mb-2 text-white" style="color: #ffffff; opacity: 0.95;">Under Maintenance</div>
-                            <div class="kpi-card-number text-white fw-bold" id="kpi-maintenance" style="color: #ffffff;">{{ $underMaintenanceRooms }}</div>
+                            <div class="kpi-card-number text-white fw-bold" id="kpi-maintenance" style="color: #ffffff;">{{ $underMaintenanceRooms ?? 0 }}</div>
                         </div>
                         <div class="kpi-icon-box rounded-circle border border-2 border-white text-white" style="background-color: rgba(255, 255, 255, 0.18); border-color: #ffffff !important;">
                             <img src="{{ asset('icons/cone.svg') }}" alt="Under Maintenance" width="26" height="26" style="filter: brightness(0) invert(1);">
@@ -185,13 +185,10 @@
 
                 <!-- Room Details -->
                 <div class="room-card-body">
-                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <div class="room-card-left">
                         <h6 class="room-number-heading">Room {{ $roomNumberStr }}</h6>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mt-auto">
                         <!-- Status text -->
-                        <div>
+                        <div class="room-status-wrap">
                             @if($room->status === 'occupied')
                                 <span class="room-status-badge fw-bold" style="color: #E87B2C;">Occupied</span>
                             @elseif($room->status === 'available')
@@ -204,31 +201,31 @@
                                 <span class="room-status-badge text-secondary">{{ ucwords(str_replace('_', ' ', $room->status)) }}</span>
                             @endif
                         </div>
+                    </div>
 
-                        @if($room->status === 'under_maintenance' || $room->status === 'maintenance')
-                            @if(!empty($room->blocking_period))
-                                <div class="room-times-text text-end room-blocking-period">
-                                    {{ $room->blocking_period }}
-                                </div>
-                            @endif
-                        @elseif($room->status === 'occupied' && !$isIdle && !empty($inTime) && !empty($outTime))
-                            <div class="room-times-text text-end">
-                                <div><span class="text-muted">IN:</span> {{ $inTime }}</div>
-                                <div><span class="text-muted">OUT:</span> {{ $outTime }}</div>
-                                @if(!empty($checkoutDatetime))
-                                    <div class="room-overdue-counter text-danger fw-bold mt-1 {{ $isOverdue ? '' : 'd-none' }}" 
-                                         data-checkout="{{ $checkoutDatetime }}">
-                                        <span class="overdue-label">Overdue:</span> <span class="overdue-timer">{{ $room->overdue_formatted ?? '00:00:00' }}</span>
-                                    </div>
-                                @endif
-                            </div>
-                        @elseif($room->status === 'reserved' && !empty($reservationArrival))
-                            <div class="room-times-text text-end room-reservation-arrival">
-                                <div><span class="text-muted">Arrival:</span></div>
-                                <div>{{ $reservationArrival }}</div>
+                    @if($room->status === 'under_maintenance' || $room->status === 'maintenance')
+                        @if(!empty($room->blocking_period))
+                            <div class="room-times-text text-end room-blocking-period">
+                                {{ $room->blocking_period }}
                             </div>
                         @endif
-                    </div>
+                    @elseif($room->status === 'occupied' && !$isIdle && !empty($inTime) && !empty($outTime))
+                        <div class="room-times-text text-end">
+                            <div><span class="text-muted">IN:</span> {{ $inTime }}</div>
+                            <div><span class="text-muted">OUT:</span> {{ $outTime }}</div>
+                            @if(!empty($checkoutDatetime))
+                                <div class="room-overdue-counter text-danger fw-bold {{ $isOverdue ? '' : 'd-none' }}" 
+                                     data-checkout="{{ $checkoutDatetime }}">
+                                    <span class="overdue-label">Overdue:</span> <span class="overdue-timer">{{ $room->overdue_formatted ?? '00:00:00' }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    @elseif($room->status === 'reserved' && !empty($reservationArrival))
+                        <div class="room-times-text text-end room-reservation-arrival">
+                            <div><span class="text-muted">Arrival:</span></div>
+                            <div>{{ $reservationArrival }}</div>
+                        </div>
+                    @endif
                 </div>
             </div>
         @endforeach

@@ -35,7 +35,24 @@
                    navList.querySelector('.nav-link.active');
         }
 
+        var lastPos = { top: null, height: null, left: null, width: null };
+
         function setPosition(top, height, left, width, smooth) {
+            if (
+                lastPos.top === top &&
+                lastPos.height === height &&
+                lastPos.left === left &&
+                lastPos.width === width
+            ) {
+                indicator.classList.add('is-visible');
+                return;
+            }
+
+            lastPos.top = top;
+            lastPos.height = height;
+            lastPos.left = left;
+            lastPos.width = width;
+
             if (smooth) {
                 indicator.style.transition = 'top 0.28s cubic-bezier(0.4, 0, 0.2, 1), height 0.28s cubic-bezier(0.4, 0, 0.2, 1), left 0.28s cubic-bezier(0.4, 0, 0.2, 1), width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease';
             } else {
@@ -95,15 +112,21 @@
         var defaultWidth = initialActive ? initialActive.offsetWidth : (navList.clientWidth - 8);
 
         if (savedTop !== null && savedHeight !== null && !isNaN(parseFloat(savedTop)) && !isNaN(parseFloat(savedHeight))) {
-            // Restore saved position immediately without transition animation
-            setPosition(parseFloat(savedTop), parseFloat(savedHeight), defaultLeft, defaultWidth, false);
+            var parsedTop = parseFloat(savedTop);
+            var parsedHeight = parseFloat(savedHeight);
+            var targetTop = initialActive ? initialActive.offsetTop : parsedTop;
+            var targetHeight = initialActive ? initialActive.offsetHeight : parsedHeight;
 
-            // Recalculate and update the indicator position after page loading to match the actual active item
-            requestAnimationFrame(function () {
-                setTimeout(function () {
+            if (Math.abs(parsedTop - targetTop) <= 1 && Math.abs(parsedHeight - targetHeight) <= 1) {
+                // Saved position already matches the active item: snap immediately with zero jump
+                updateToActiveItem(false);
+            } else {
+                // Restore saved position immediately without transition, then glide once to active item
+                setPosition(parsedTop, parsedHeight, defaultLeft, defaultWidth, false);
+                requestAnimationFrame(function () {
                     updateToActiveItem(true);
-                }, 10);
-            });
+                });
+            }
         } else {
             // First time load: position directly to the current active item
             updateToActiveItem(false);
@@ -164,9 +187,6 @@
         });
         aside.addEventListener('hidden.bs.dropdown', function () {
             updateToActiveItem(true);
-        });
-        aside.addEventListener('transitionend', function () {
-            updateToActiveItem(false);
         });
     }
 

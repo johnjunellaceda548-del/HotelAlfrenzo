@@ -1,25 +1,45 @@
+@php
+    $amenitySections = [
+        [
+            'key' => 'items',
+            'title' => 'Items',
+            'addLabel' => '+ Add Item',
+            'emptyText' => 'There are no items here. Add one now.',
+            'records' => $amenities->filter(fn ($a) => ($a->category ?? 'items') === 'items'),
+        ],
+        [
+            'key' => 'breakfast',
+            'title' => 'Breakfast',
+            'addLabel' => '+ Add Breakfast',
+            'emptyText' => 'There is no breakfast here. Add one now.',
+            'records' => $amenities->where('category', 'breakfast'),
+        ],
+        [
+            'key' => 'drinks',
+            'title' => 'Drinks',
+            'addLabel' => '+ Add Drink',
+            'emptyText' => 'There are no drinks here. Add one now.',
+            'records' => $amenities->where('category', 'drinks'),
+        ],
+    ];
+@endphp
+
 <link rel="stylesheet" href="{{ asset('css/Administrator/amenity.css') }}">
 
-<div class="card border rounded p-3 p-sm-4 h-100 shadow-sm d-flex flex-column" style="background-color: #FAF8F5;">
-    
-    <!-- Top Header Area -->
-    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start align-items-sm-center mb-3 mb-sm-4">
-        <h4 class="fw-bold m-0 fs-5 fs-sm-4 text-dark pt-1 pt-sm-0">Available Amenities</h4>
+<div class="card border rounded p-3 p-sm-4 shadow-sm d-flex flex-column" style="background-color: #FAF8F5;">
 
-        <!-- Action Buttons Container: Add Amenity at top; Edit and Delete directly below on mobile -->
-        <div class="d-flex flex-column align-items-end gap-0 ms-auto">
-            <!-- Add Amenity Button -->
-            <button class="btn btn-dark fw-bold btn-sm py-2 px-2.5 px-sm-3" data-bs-toggle="modal" data-bs-target="#addAmenityModal">+ Add Amenity</button>
-            
-            <!-- Dedicated Mobile Edit & Delete Buttons positioned directly below Add Amenity (no ellipsis menu) -->
-            <div class="d-flex d-md-none align-items-center gap-2 mt-2">
-                <button type="button" class="btn btn-outline-dark btn-sm py-1.5 px-2.5 fw-semibold" id="mobileEditBtn" title="Edit amenity">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
-                </button>
-                <button type="button" class="btn btn-danger btn-sm py-1.5 px-2.5 fw-semibold" id="mobileDeleteBtn" title="Delete amenity">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
-                </button>
-            </div>
+    <!-- Top Header Area -->
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 mb-sm-4">
+        <h4 class="fw-bold m-0 fs-5 fs-sm-4 text-dark">Available Amenities</h4>
+
+        <!-- Dedicated Mobile Edit & Delete Buttons (apply across all three tables) -->
+        <div class="d-flex d-md-none align-items-center gap-2 ms-auto">
+            <button type="button" class="btn btn-outline-dark btn-sm py-1.5 px-2.5 fw-semibold" id="mobileEditBtn" title="Edit amenity">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm py-1.5 px-2.5 fw-semibold" id="mobileDeleteBtn" title="Delete amenity">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+            </button>
         </div>
     </div>
 
@@ -42,92 +62,119 @@
         <button type="button" class="btn-close btn-close-sm p-2" id="closeMobileNoticeBtn" aria-label="Close"></button>
     </div>
 
-    <!-- The Box Container for the Amenities -->
-    <div class="border rounded overflow-hidden flex-grow-1 amenities-table-wrapper" style="background-color: #FAF8F5;">
-        <div class="table-responsive w-100" style="background-color: #FAF8F5;">
-            <table class="table table-hover mb-0 align-middle amenities-table">
-                <colgroup>
-                    <col class="col-amenity">
-                    <col class="col-price">
-                    <col class="col-charged">
-                    <col class="col-offered">
-                    <col class="col-actions">
-                </colgroup>
-                <thead class="border-bottom" style="background-color: #443627; color: #ffffff;">
-                    <tr>
-                        <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Amenity</th>
-                        <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Price</th>
-                        <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Description</th>
-                        <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Status</th>
-                        <!-- Desktop Actions Header (hidden on mobile, visible on desktop) -->
-                        <th style="background-color: #443627; color: #ffffff;" class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white d-none d-md-table-cell">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($amenities as $amenity)
-                        <tr class="amenity-row" data-id="{{ $amenity->id }}" data-name="{{ $amenity->name }}" style="background-color: #FAF8F5;">
-                            <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle" style="background-color: #FAF8F5;">
-                                <div class="d-inline-flex align-items-center justify-content-center" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $amenity->name }}">
-                                    <img src="{{ $amenity->image_url }}" alt="{{ $amenity->name }}" class="amenity-cube-thumb" loading="lazy">
-                                </div>
-                            </td>
-                            <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap" style="background-color: #FAF8F5;">
-                                <span class="amenity-price fw-semibold" style="color: #6A4435;">₱{{ number_format($amenity->price, 2) }}</span>
-                            </td>
-                            <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap" style="background-color: #FAF8F5;">
-                                <span class="amenity-charged text-secondary">{{ $amenity->charged }}</span>
-                            </td>
-                            <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap" style="background-color: #FAF8F5;">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <div class="form-check form-switch mb-0 d-inline-block">
-                                        {{-- Original: <input class="form-check-input amenity-toggle-switch" type="checkbox" role="switch" data-id="{{ $amenity->id }}" {{ $amenity->offered ? 'checked' : '' }} disabled tabindex="-1" aria-disabled="true" style="cursor: default;" title="{{ $amenity->offered ? 'Offered' : 'Not Offered' }}"> --}}
-                                        <input class="form-check-input amenity-toggle-switch" type="checkbox" role="switch" data-id="{{ $amenity->id }}" {{ $amenity->offered ? 'checked' : '' }} style="cursor: pointer;" title="{{ $amenity->offered ? 'Offered' : 'Not Offered' }}" aria-label="Toggle {{ $amenity->name }} status">
-                                    </div>
-                                </div>
-                            </td>
-                            <!-- Desktop Actions Column (hidden on mobile, visible on desktop) -->
-                            <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap d-none d-md-table-cell" style="background-color: #FAF8F5;">
-                                <div class="d-inline-flex align-items-center justify-content-center gap-1 gap-sm-2">
-                                    <button type="button" class="btn btn-sm btn-outline-dark" title="Edit" data-bs-toggle="modal" data-bs-target="#editAmenityModal{{ $amenity->id }}">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
-                                    </button>
-                                    
-                                    <form method="POST" action="/amenities/{{ $amenity->id }}/delete" id="deleteForm{{ $amenity->id }}" class="d-inline mb-0">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this amenity?')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
+    <!-- Single Container Holding All Three Separate Tables (Items, Breakfast, Drinks) -->
+    <div class="amenities-sections-container flex-grow-1">
+        @foreach($amenitySections as $section)
+            <div class="amenity-category-section" data-category="{{ $section['key'] }}">
+                <!-- Section Header with Add Button at Top-Right Corner -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold m-0 text-dark">{{ $section['title'] }}</h5>
+                    <button type="button"
+                            class="btn btn-dark fw-bold btn-sm py-2 px-2.5 px-sm-3 btn-open-add-amenity"
+                            data-category="{{ $section['key'] }}">
+                        {{ $section['addLabel'] }}
+                    </button>
+                </div>
 
-                        <!-- Include the Edit Modal for this specific amenity -->
-                        @include('Administrator.modals.editamenity', ['amenity' => $amenity])
-                        
-                    @empty
-                        <tr style="background-color: #FAF8F5;">
-                            <!-- Colspan for empty message -->
-                            <td colspan="5" class="text-center py-5 text-muted" style="background-color: #FAF8F5;">
-                                There is no Amenity here Add Now
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                <!-- Table Box -->
+                <div class="border rounded overflow-hidden amenities-table-wrapper" style="background-color: #FAF8F5;">
+                    <div class="table-responsive w-100" style="background-color: #FAF8F5;">
+                        <table class="table table-hover mb-0 align-middle amenities-table" data-category="{{ $section['key'] }}">
+                            <colgroup>
+                                <col class="col-amenity">
+                                <col class="col-price">
+                                <col class="col-charged">
+                                <col class="col-offered">
+                                <col class="col-actions">
+                            </colgroup>
+                            <thead class="border-bottom" style="background-color: #443627; color: #ffffff;">
+                                <tr>
+                                    <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Amenity</th>
+                                    <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Price</th>
+                                    <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Description</th>
+                                    <th class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white" style="background-color: #443627; color: #ffffff;">Status</th>
+                                    <!-- Desktop Actions Header (hidden on mobile, visible on desktop) -->
+                                    <th style="background-color: #443627; color: #ffffff;" class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-white d-none d-md-table-cell">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($section['records'] as $amenity)
+                                    <tr class="amenity-row"
+                                        data-id="{{ $amenity->id }}"
+                                        data-category="{{ $section['key'] }}"
+                                        data-name="{{ $amenity->name }}"
+                                        data-price="{{ $amenity->price }}"
+                                        data-charged="{{ $amenity->charged }}"
+                                        data-image-url="{{ $amenity->image_url }}"
+                                        style="background-color: #FAF8F5;">
+                                        <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle" style="background-color: #FAF8F5;">
+                                            <div class="d-inline-flex align-items-center justify-content-center" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $amenity->name }}">
+                                                <img src="{{ $amenity->image_url }}" alt="{{ $amenity->name }}" class="amenity-cube-thumb" loading="lazy">
+                                            </div>
+                                        </td>
+                                        <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap" style="background-color: #FAF8F5;">
+                                            <span class="amenity-price fw-semibold" style="color: #6A4435;">₱{{ number_format($amenity->price, 2) }}</span>
+                                        </td>
+                                        <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle" style="background-color: #FAF8F5;">
+                                            <span class="amenity-charged text-secondary">{{ $amenity->charged }}</span>
+                                        </td>
+                                        <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap" style="background-color: #FAF8F5;">
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <div class="form-check form-switch mb-0 d-inline-block">
+                                                    <input class="form-check-input amenity-toggle-switch" type="checkbox" role="switch" data-id="{{ $amenity->id }}" {{ $amenity->offered ? 'checked' : '' }} style="cursor: pointer;" title="{{ $amenity->offered ? 'Offered' : 'Not Offered' }}" aria-label="Toggle {{ $amenity->name }} status">
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <!-- Desktop Actions Column (hidden on mobile, visible on desktop) -->
+                                        <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle text-nowrap d-none d-md-table-cell" style="background-color: #FAF8F5;">
+                                            <div class="d-inline-flex align-items-center justify-content-center gap-1 gap-sm-2">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-dark btn-open-edit-amenity"
+                                                        title="Edit"
+                                                        data-id="{{ $amenity->id }}"
+                                                        data-category="{{ $section['key'] }}"
+                                                        data-name="{{ $amenity->name }}"
+                                                        data-price="{{ $amenity->price }}"
+                                                        data-charged="{{ $amenity->charged }}"
+                                                        data-image-url="{{ $amenity->image_url }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
+                                                </button>
+
+                                                <form method="POST" action="/amenities/{{ $amenity->id }}/delete" id="deleteForm{{ $amenity->id }}" class="d-inline mb-0">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this {{ strtolower($section['title'] === 'Items' ? 'item' : ($section['title'] === 'Drinks' ? 'drink' : 'breakfast')) }}?')">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr style="background-color: #FAF8F5;">
+                                        <td colspan="5" class="text-center py-4 text-muted" style="background-color: #FAF8F5;">
+                                            {{ $section['emptyText'] }}
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endforeach
     </div>
 
 </div>
 
 @include('Administrator.modals.addamenity')
+@include('Administrator.modals.editamenity')
 
 <script>
-window.previewEditAmenityImage = function(event, id) {
+window.previewEditAmenityImage = function(event) {
     const input = event.target;
-    const preview = document.getElementById('editAmenityPreview' + id);
-    const removeBtn = document.getElementById('removeEditAmenityImageBtn' + id);
+    const preview = document.getElementById('editAmenityPreview');
+    const removeBtn = document.getElementById('removeEditAmenityImageBtn');
     if (input.files && input.files[0] && preview) {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -138,8 +185,8 @@ window.previewEditAmenityImage = function(event, id) {
             removeBtn.classList.remove('d-none');
         }
     } else {
-        if (preview && preview.dataset.originalSrc) {
-            preview.src = preview.dataset.originalSrc;
+        if (preview) {
+            preview.src = preview.dataset.originalSrc || preview.dataset.defaultSrc || '';
         }
         if (removeBtn) {
             removeBtn.classList.add('d-none');
@@ -147,15 +194,15 @@ window.previewEditAmenityImage = function(event, id) {
     }
 };
 
-window.removeEditAmenityImage = function(id) {
-    const input = document.getElementById('editAmenityImage' + id);
-    const preview = document.getElementById('editAmenityPreview' + id);
-    const removeBtn = document.getElementById('removeEditAmenityImageBtn' + id);
+window.removeEditAmenityImage = function() {
+    const input = document.getElementById('editAmenityImage');
+    const preview = document.getElementById('editAmenityPreview');
+    const removeBtn = document.getElementById('removeEditAmenityImageBtn');
     if (input) {
         input.value = '';
     }
-    if (preview && preview.dataset.originalSrc) {
-        preview.src = preview.dataset.originalSrc;
+    if (preview) {
+        preview.src = preview.dataset.originalSrc || preview.dataset.defaultSrc || '';
     }
     if (removeBtn) {
         removeBtn.classList.add('d-none');
@@ -163,6 +210,186 @@ window.removeEditAmenityImage = function(id) {
 };
 
 (function() {
+    const CATEGORY_CONFIG = {
+        items: {
+            singular: 'Item',
+            namePlaceholder: 'e.g. Extra Bed, Extra Pillows',
+            chargedPlaceholder: 'e.g. per item, per hour, per stay'
+        },
+        breakfast: {
+            singular: 'Breakfast',
+            namePlaceholder: 'e.g. Continental Breakfast, Filipino Breakfast',
+            chargedPlaceholder: 'e.g. per serving, per person, with coffee'
+        },
+        drinks: {
+            singular: 'Drink',
+            namePlaceholder: 'e.g. Bottled Water, Iced Coffee',
+            chargedPlaceholder: 'e.g. per bottle, per glass, 500ml'
+        }
+    };
+
+    function showModal(modalEl) {
+        if (!modalEl) {
+            return;
+        }
+        if (window.bootstrap && bootstrap.Modal) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        } else if (window.$) {
+            $(modalEl).modal('show');
+        }
+    }
+
+    function openAddModal(category) {
+        const key = CATEGORY_CONFIG[category] ? category : 'items';
+        const cfg = CATEGORY_CONFIG[key];
+
+        const modalEl = document.getElementById('addAmenityModal');
+        const labelEl = document.getElementById('addAmenityModalLabel');
+        const categoryInput = document.getElementById('addAmenityCategory');
+        const imageLabel = document.getElementById('addAmenityImageLabel');
+        const imageInput = document.getElementById('addAmenityImage');
+        const imagePreview = document.getElementById('addAmenityPreview');
+        const removeImageBtn = document.getElementById('removeAddAmenityImageBtn');
+        const imageHelp = document.getElementById('addAmenityImageHelp');
+        const nameLabel = document.getElementById('addAmenityNameLabel');
+        const nameInput = document.getElementById('addAmenityName');
+        const priceLabel = document.getElementById('addAmenityPriceLabel');
+        const priceInput = document.getElementById('addAmenityPrice');
+        const chargedInput = document.getElementById('addAmenityCharged');
+        const submitBtn = document.getElementById('addAmenitySubmitBtn');
+
+        if (categoryInput) {
+            categoryInput.value = key;
+        }
+        if (labelEl) {
+            labelEl.textContent = 'Add ' + cfg.singular;
+        }
+        if (imageLabel) {
+            imageLabel.textContent = cfg.singular + ' Image';
+        }
+        if (imageHelp) {
+            imageHelp.textContent = 'Select an image for the ' + cfg.singular.toLowerCase() + ' cube (PNG, JPG, SVG, WebP up to 2MB). Optional.';
+        }
+        if (nameLabel) {
+            nameLabel.textContent = cfg.singular + ' Name';
+        }
+        if (priceLabel) {
+            priceLabel.textContent = cfg.singular + ' Price';
+        }
+        if (nameInput) {
+            nameInput.value = '';
+            nameInput.placeholder = cfg.namePlaceholder;
+        }
+        if (priceInput) {
+            priceInput.value = '';
+        }
+        if (chargedInput) {
+            chargedInput.value = '';
+            chargedInput.placeholder = cfg.chargedPlaceholder;
+        }
+        if (submitBtn) {
+            submitBtn.textContent = 'Save ' + cfg.singular;
+        }
+        if (imageInput) {
+            imageInput.value = '';
+        }
+        if (imagePreview) {
+            imagePreview.src = imagePreview.dataset.defaultSrc || '';
+        }
+        if (removeImageBtn) {
+            removeImageBtn.classList.add('d-none');
+        }
+
+        showModal(modalEl);
+    }
+
+    function openEditModal(options) {
+        const key = CATEGORY_CONFIG[options.category] ? options.category : 'items';
+        const cfg = CATEGORY_CONFIG[key];
+
+        const modalEl = document.getElementById('editAmenityModal');
+        const formEl = document.getElementById('editAmenityForm');
+        const labelEl = document.getElementById('editAmenityModalLabel');
+        const categoryInput = document.getElementById('editAmenityCategory');
+        const imageLabel = document.getElementById('editAmenityImageLabel');
+        const imageInput = document.getElementById('editAmenityImage');
+        const imagePreview = document.getElementById('editAmenityPreview');
+        const removeImageBtn = document.getElementById('removeEditAmenityImageBtn');
+        const nameLabel = document.getElementById('editAmenityNameLabel');
+        const nameInput = document.getElementById('editAmenityName');
+        const priceLabel = document.getElementById('editAmenityPriceLabel');
+        const priceInput = document.getElementById('editAmenityPrice');
+        const chargedInput = document.getElementById('editAmenityCharged');
+        const submitBtn = document.getElementById('editAmenitySubmitBtn');
+
+        if (formEl) {
+            formEl.action = '/amenities/' + options.id + '/update';
+        }
+        if (categoryInput) {
+            categoryInput.value = key;
+        }
+        if (labelEl) {
+            labelEl.textContent = 'Edit ' + cfg.singular;
+        }
+        if (imageLabel) {
+            imageLabel.textContent = cfg.singular + ' Image';
+        }
+        if (nameLabel) {
+            nameLabel.textContent = cfg.singular + ' Name';
+        }
+        if (priceLabel) {
+            priceLabel.textContent = cfg.singular + ' Price';
+        }
+        if (nameInput) {
+            nameInput.value = options.name || '';
+            nameInput.placeholder = cfg.namePlaceholder;
+        }
+        if (priceInput) {
+            priceInput.value = options.price !== undefined ? options.price : '';
+        }
+        if (chargedInput) {
+            chargedInput.value = options.charged || '';
+            chargedInput.placeholder = cfg.chargedPlaceholder;
+        }
+        if (submitBtn) {
+            submitBtn.textContent = 'Update ' + cfg.singular;
+        }
+        if (imageInput) {
+            imageInput.value = '';
+        }
+        if (imagePreview) {
+            const currentSrc = options.imageUrl || imagePreview.dataset.defaultSrc || '';
+            imagePreview.src = currentSrc;
+            imagePreview.dataset.originalSrc = currentSrc;
+        }
+        if (removeImageBtn) {
+            removeImageBtn.classList.add('d-none');
+        }
+
+        showModal(modalEl);
+    }
+
+    // Add button clicks (Items, Breakfast, Drinks)
+    document.querySelectorAll('.btn-open-add-amenity').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            openAddModal(this.getAttribute('data-category') || 'items');
+        });
+    });
+
+    // Desktop Edit button clicks
+    document.querySelectorAll('.btn-open-edit-amenity').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            openEditModal({
+                category: this.getAttribute('data-category') || 'items',
+                id: this.getAttribute('data-id'),
+                name: this.getAttribute('data-name') || '',
+                price: this.getAttribute('data-price') || '',
+                charged: this.getAttribute('data-charged') || '',
+                imageUrl: this.getAttribute('data-image-url') || ''
+            });
+        });
+    });
+
     // Initialize tooltips for amenity cube images
     try {
         const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -191,7 +418,7 @@ window.removeEditAmenityImage = function(id) {
         broadcastAmenitiesSync();
     @endif
 
-    // Independent Mobile Actions Logic (Edit and Delete)
+    // Independent Mobile Actions Logic (Edit and Delete across all three tables)
     let activeMobileMode = null; // null | 'edit' | 'delete'
 
     const mobileEditBtn = document.getElementById('mobileEditBtn');
@@ -199,7 +426,7 @@ window.removeEditAmenityImage = function(id) {
     const noticeBox = document.getElementById('mobileSelectionNotice');
     const noticeText = document.getElementById('mobileSelectionNoticeText');
     const closeNoticeBtn = document.getElementById('closeMobileNoticeBtn');
-    const amenitiesTable = document.querySelector('.amenities-table');
+    const amenitiesTables = document.querySelectorAll('.amenities-table');
 
     function setMobileMode(mode) {
         if (activeMobileMode === mode) {
@@ -209,14 +436,13 @@ window.removeEditAmenityImage = function(id) {
 
         activeMobileMode = mode;
 
-        if (amenitiesTable) {
-            amenitiesTable.classList.remove('mode-edit', 'mode-delete');
+        amenitiesTables.forEach(function(table) {
+            table.classList.remove('mode-edit', 'mode-delete');
             if (mode) {
-                amenitiesTable.classList.add('mode-' + mode);
+                table.classList.add('mode-' + mode);
             }
-        }
+        });
 
-        // Update button visual states independently
         if (mobileEditBtn) {
             if (mode === 'edit') {
                 mobileEditBtn.classList.add('btn-dark', 'active');
@@ -235,13 +461,12 @@ window.removeEditAmenityImage = function(id) {
             }
         }
 
-        // Update notice prompt banner
         if (mode === 'edit') {
             if (noticeBox) {
                 noticeBox.className = 'alert alert-info alert-dismissible fade show py-2 px-3 small mb-3 d-md-none shadow-sm';
             }
             if (noticeText) {
-                noticeText.textContent = 'Please select an amenity by clicking its table row to edit.';
+                noticeText.textContent = 'Please select a row in any table to edit.';
             }
             if (noticeBox) {
                 noticeBox.classList.remove('d-none');
@@ -252,7 +477,7 @@ window.removeEditAmenityImage = function(id) {
                 noticeBox.className = 'alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3 d-md-none shadow-sm';
             }
             if (noticeText) {
-                noticeText.textContent = 'Please select an amenity by clicking its table row to delete.';
+                noticeText.textContent = 'Please select a row in any table to delete.';
             }
             if (noticeBox) {
                 noticeBox.classList.remove('d-none');
@@ -267,9 +492,9 @@ window.removeEditAmenityImage = function(id) {
 
     function clearMobileMode() {
         activeMobileMode = null;
-        if (amenitiesTable) {
-            amenitiesTable.classList.remove('mode-edit', 'mode-delete');
-        }
+        amenitiesTables.forEach(function(table) {
+            table.classList.remove('mode-edit', 'mode-delete');
+        });
         if (mobileEditBtn) {
             mobileEditBtn.classList.remove('btn-dark', 'active');
             mobileEditBtn.classList.add('btn-outline-dark');
@@ -284,18 +509,6 @@ window.removeEditAmenityImage = function(id) {
 
     if (closeNoticeBtn) {
         closeNoticeBtn.addEventListener('click', clearMobileMode);
-    }
-
-    function executeEdit(id) {
-        const modalEl = document.getElementById('editAmenityModal' + id);
-        if (modalEl) {
-            if (window.bootstrap && bootstrap.Modal) {
-                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                modal.show();
-            } else {
-                $(modalEl).modal('show');
-            }
-        }
     }
 
     function executeDelete(id, name) {
@@ -337,14 +550,6 @@ window.removeEditAmenityImage = function(id) {
                 const isOffered = Boolean(data.offered);
                 checkbox.checked = isOffered;
                 checkbox.title = isOffered ? 'Offered' : 'Not Offered';
-
-                {{-- Original: sync Edit modal offered select (removed from Edit modal)
-                const editSelect = document.querySelector('#editAmenityModal' + id + ' select[name="offered"]');
-                if (editSelect) {
-                    editSelect.value = isOffered ? '1' : '0';
-                }
-                --}}
-
                 broadcastAmenitiesSync();
             })
             .catch(function() {
@@ -364,12 +569,18 @@ window.removeEditAmenityImage = function(id) {
             }
 
             const id = this.getAttribute('data-id');
-            const name = this.getAttribute('data-name');
+            const name = this.getAttribute('data-name') || '';
 
-            // Strictly execute only the corresponding action that was activated
             if (activeMobileMode === 'edit') {
                 clearMobileMode();
-                executeEdit(id);
+                openEditModal({
+                    category: this.getAttribute('data-category') || 'items',
+                    id: id,
+                    name: name,
+                    price: this.getAttribute('data-price') || '',
+                    charged: this.getAttribute('data-charged') || '',
+                    imageUrl: this.getAttribute('data-image-url') || ''
+                });
             } else if (activeMobileMode === 'delete') {
                 clearMobileMode();
                 executeDelete(id, name);
@@ -377,14 +588,12 @@ window.removeEditAmenityImage = function(id) {
         });
     });
 
-    // Mobile Edit Button click: strictly activates Edit mode
     if (mobileEditBtn) {
         mobileEditBtn.addEventListener('click', function() {
             setMobileMode('edit');
         });
     }
 
-    // Mobile Delete Button click: strictly activates Delete mode
     if (mobileDeleteBtn) {
         mobileDeleteBtn.addEventListener('click', function() {
             setMobileMode('delete');

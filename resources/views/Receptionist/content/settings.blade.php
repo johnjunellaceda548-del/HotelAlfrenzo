@@ -33,13 +33,6 @@
             <h5 class="fw-bold mb-0 text-white">System Settings</h5>
         </div>
 
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         <!-- Section 1: Active Receptionist Profile Details -->
         <h6 class="fw-bold mb-3 pb-2 text-white" style="border-bottom: 1px solid rgba(245, 247, 223, 0.2);">Receptionist Account Profile</h6>
         <div class="row g-3 mb-4">

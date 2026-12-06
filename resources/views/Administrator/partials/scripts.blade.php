@@ -874,6 +874,7 @@
                         if (adrValEl) adrValEl.textContent = data.adr_formatted || '₱0.00';
                         if (bookingsValEl) bookingsValEl.textContent = (data.total_bookings || 0).toLocaleString();
                         if (targetValEl) targetValEl.textContent = data.monthly_target_formatted || '₱150,000.00';
+                        window.dispatchEvent(new CustomEvent('hotel:sales-cards-loaded'));
                         if (targetPeriodEl && data.monthly_target_month && data.monthly_target_year) {
                             const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                             const mIdx = parseInt(data.monthly_target_month, 10) - 1;

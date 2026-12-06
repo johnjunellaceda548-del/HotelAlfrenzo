@@ -17,7 +17,7 @@
                 <!-- End of Topbar -->
 
                 <!-- Page Content -->
-                <main class="p-4 flex-grow-1 overflow-auto" style="background-color: #FAF8F5;">
+                <main class="p-4 flex-grow-1 overflow-auto receptionist-main-content" style="background-color: #FAF8F5;">
                     @yield('reservation-content')
                 </main>
                 <!-- End of Page Content -->
@@ -25,6 +25,9 @@
             <!-- End of Main Content Area -->
         </div>
     </div>
+
+    <!-- Notification Overlay -->
+    @include('Receptionist.partials.notifications')
 
     <!-- Scripts -->
     @include('Receptionist.partials.scripts')

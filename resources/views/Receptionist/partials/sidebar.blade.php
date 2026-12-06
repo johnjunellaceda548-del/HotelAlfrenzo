@@ -1,5 +1,3 @@
-<link href="{{ asset('css/sidebar.css') }}" rel="stylesheet">
-
 <!-- Sidebar -->
 <aside class="app-sidebar d-flex flex-column h-100 py-3 px-2 flex-shrink-0" id="receptionistSidebarMenu" style="width: clamp(12rem, 14vw, 16rem); background-color: #6A4435;">
     
