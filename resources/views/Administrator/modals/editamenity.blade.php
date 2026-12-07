@@ -12,20 +12,21 @@
                 <!-- Laravel method spoofing for PUT request -->
                 @method('PUT')
                 <input type="hidden" name="category" id="editAmenityCategory" value="items">
+                <input type="hidden" name="remove_image" id="editAmenityRemoveImage" value="0">
 
                 <div class="modal-body p-4" style="background-color: #FAF8F5;">
                     <!-- Current & Replacement Amenity Image Upload -->
                     <div class="mb-3">
                         <label for="editAmenityImage" id="editAmenityImageLabel" class="form-label fw-bold small mb-1" style="color: #443627;">Item Image</label>
                         <div class="d-flex align-items-center gap-3">
-                            <div class="amenity-cube-preview border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden">
-                                <img id="editAmenityPreview" src="{{ asset('images/amenities/default-amenity.svg') }}" data-original-src="{{ asset('images/amenities/default-amenity.svg') }}" data-default-src="{{ asset('images/amenities/default-amenity.svg') }}" alt="Amenity Preview" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="amenity-preview-wrapper position-relative flex-shrink-0">
+                                <div class="amenity-cube-preview border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden">
+                                    <img id="editAmenityPreview" src="{{ asset('images/amenities/default-amenity.svg') }}" data-original-src="{{ asset('images/amenities/default-amenity.svg') }}" data-default-src="{{ asset('images/amenities/default-amenity.svg') }}" alt="Amenity Preview" class="w-100 h-100" style="object-fit: cover;">
+                                </div>
+                                <button type="button" id="removeEditAmenityImageBtn" class="amenity-preview-remove-btn d-none" onclick="removeEditAmenityImage()" title="Remove selected image" aria-label="Remove selected image">&times;</button>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="file" name="image" id="editAmenityImage" class="form-control" accept="image/*" onchange="previewEditAmenityImage(event)">
-                                    <button type="button" id="removeEditAmenityImageBtn" class="btn btn-outline-danger btn-sm d-none flex-shrink-0" onclick="removeEditAmenityImage()" title="Remove selected image" aria-label="Remove selected image">&times;</button>
-                                </div>
+                                <input type="file" name="image" id="editAmenityImage" class="form-control" accept="image/*" onchange="previewEditAmenityImage(event)">
                                 <div id="editAmenityImageHelp" class="form-text text-muted small">Upload replacement cube image. Leave blank to keep current image.</div>
                             </div>
                         </div>

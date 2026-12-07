@@ -43,13 +43,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     <!-- Mobile Selection Notice Banner -->
     <div id="mobileSelectionNotice" class="alert alert-warning alert-dismissible fade show py-2 px-3 small mb-3 d-none d-md-none shadow-sm" role="alert">
         <div class="d-flex align-items-center gap-2">
@@ -106,6 +99,7 @@
                                         data-price="{{ $amenity->price }}"
                                         data-charged="{{ $amenity->charged }}"
                                         data-image-url="{{ $amenity->image_url }}"
+                                        data-has-image="{{ ! empty($amenity->image) ? '1' : '0' }}"
                                         style="background-color: #FAF8F5;">
                                         <td class="py-2.5 py-sm-3 px-2 px-sm-3 px-md-4 text-center align-middle" style="background-color: #FAF8F5;">
                                             <div class="d-inline-flex align-items-center justify-content-center" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $amenity->name }}">
@@ -136,14 +130,15 @@
                                                         data-name="{{ $amenity->name }}"
                                                         data-price="{{ $amenity->price }}"
                                                         data-charged="{{ $amenity->charged }}"
-                                                        data-image-url="{{ $amenity->image_url }}">
+                                                        data-image-url="{{ $amenity->image_url }}"
+                                                        data-has-image="{{ ! empty($amenity->image) ? '1' : '0' }}">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
                                                 </button>
 
                                                 <form method="POST" action="/amenities/{{ $amenity->id }}/delete" id="deleteForm{{ $amenity->id }}" class="d-inline mb-0">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this {{ strtolower($section['title'] === 'Items' ? 'item' : ($section['title'] === 'Drinks' ? 'drink' : 'breakfast')) }}?')">
+                                                    <button type="button" class="btn btn-sm btn-danger" title="Delete" onclick="openAdminDeleteConfirmModal('deleteForm{{ $amenity->id }}', 'Are you sure you want to delete this {{ strtolower($section['title'] === 'Items' ? 'item' : ($section['title'] === 'Drinks' ? 'drink' : 'breakfast')) }}?')">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
                                                     </button>
                                                 </form>
@@ -175,21 +170,30 @@ window.previewEditAmenityImage = function(event) {
     const input = event.target;
     const preview = document.getElementById('editAmenityPreview');
     const removeBtn = document.getElementById('removeEditAmenityImageBtn');
+    const removeFlagInput = document.getElementById('editAmenityRemoveImage');
     if (input.files && input.files[0] && preview) {
         const reader = new FileReader();
         reader.onload = function(e) {
             preview.src = e.target.result;
         };
         reader.readAsDataURL(input.files[0]);
+        if (removeFlagInput) {
+            removeFlagInput.value = '0';
+        }
         if (removeBtn) {
             removeBtn.classList.remove('d-none');
         }
     } else {
+        const isRemoved = removeFlagInput && removeFlagInput.value === '1';
+        const fallbackSrc = isRemoved
+            ? (preview ? (preview.dataset.defaultSrc || '') : '')
+            : (preview ? (preview.dataset.originalSrc || preview.dataset.defaultSrc || '') : '');
         if (preview) {
-            preview.src = preview.dataset.originalSrc || preview.dataset.defaultSrc || '';
+            preview.src = fallbackSrc;
         }
         if (removeBtn) {
-            removeBtn.classList.add('d-none');
+            const hasCustomOriginal = !isRemoved && preview && preview.dataset.hasImage === '1';
+            removeBtn.classList.toggle('d-none', !hasCustomOriginal);
         }
     }
 };
@@ -198,11 +202,15 @@ window.removeEditAmenityImage = function() {
     const input = document.getElementById('editAmenityImage');
     const preview = document.getElementById('editAmenityPreview');
     const removeBtn = document.getElementById('removeEditAmenityImageBtn');
+    const removeFlagInput = document.getElementById('editAmenityRemoveImage');
     if (input) {
         input.value = '';
     }
     if (preview) {
-        preview.src = preview.dataset.originalSrc || preview.dataset.defaultSrc || '';
+        preview.src = preview.dataset.defaultSrc || '';
+    }
+    if (removeFlagInput) {
+        removeFlagInput.value = '1';
     }
     if (removeBtn) {
         removeBtn.classList.add('d-none');
@@ -315,6 +323,7 @@ window.removeEditAmenityImage = function() {
         const imageInput = document.getElementById('editAmenityImage');
         const imagePreview = document.getElementById('editAmenityPreview');
         const removeImageBtn = document.getElementById('removeEditAmenityImageBtn');
+        const removeFlagInput = document.getElementById('editAmenityRemoveImage');
         const nameLabel = document.getElementById('editAmenityNameLabel');
         const nameInput = document.getElementById('editAmenityName');
         const priceLabel = document.getElementById('editAmenityPriceLabel');
@@ -357,13 +366,18 @@ window.removeEditAmenityImage = function() {
         if (imageInput) {
             imageInput.value = '';
         }
+        if (removeFlagInput) {
+            removeFlagInput.value = '0';
+        }
+        const hasExistingImage = options.hasImage === '1' || (Boolean(options.imageUrl) && !String(options.imageUrl).includes('default-amenity'));
         if (imagePreview) {
             const currentSrc = options.imageUrl || imagePreview.dataset.defaultSrc || '';
             imagePreview.src = currentSrc;
             imagePreview.dataset.originalSrc = currentSrc;
+            imagePreview.dataset.hasImage = hasExistingImage ? '1' : '0';
         }
         if (removeImageBtn) {
-            removeImageBtn.classList.add('d-none');
+            removeImageBtn.classList.toggle('d-none', !hasExistingImage);
         }
 
         showModal(modalEl);
@@ -385,7 +399,8 @@ window.removeEditAmenityImage = function() {
                 name: this.getAttribute('data-name') || '',
                 price: this.getAttribute('data-price') || '',
                 charged: this.getAttribute('data-charged') || '',
-                imageUrl: this.getAttribute('data-image-url') || ''
+                imageUrl: this.getAttribute('data-image-url') || '',
+                hasImage: this.getAttribute('data-has-image') || '0'
             });
         });
     });
@@ -512,12 +527,7 @@ window.removeEditAmenityImage = function() {
     }
 
     function executeDelete(id, name) {
-        if (confirm('Are you sure you want to delete "' + name + '"?')) {
-            const form = document.getElementById('deleteForm' + id);
-            if (form) {
-                form.submit();
-            }
-        }
+        openAdminDeleteConfirmModal('deleteForm' + id, 'Are you sure you want to delete "' + name + '"?');
     }
 
     // Interactive Status Toggle Switch
@@ -579,7 +589,8 @@ window.removeEditAmenityImage = function() {
                     name: name,
                     price: this.getAttribute('data-price') || '',
                     charged: this.getAttribute('data-charged') || '',
-                    imageUrl: this.getAttribute('data-image-url') || ''
+                    imageUrl: this.getAttribute('data-image-url') || '',
+                    hasImage: this.getAttribute('data-has-image') || '0'
                 });
             } else if (activeMobileMode === 'delete') {
                 clearMobileMode();

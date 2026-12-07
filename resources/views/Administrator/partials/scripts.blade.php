@@ -1912,10 +1912,7 @@
         }
 
         function executeStaffDelete(id, name) {
-            if (confirm('Are you sure you want to delete "' + name + '"?')) {
-                const form = document.getElementById('staffDeleteForm' + id);
-                if (form) { form.submit(); }
-            }
+            openAdminDeleteConfirmModal('staffDeleteForm' + id, 'Are you sure you want to delete "' + name + '"?');
         }
 
         document.querySelectorAll('.staff-row').forEach(function (row) {

@@ -14,14 +14,14 @@
                     <div class="mb-3">
                         <label for="addAmenityImage" id="addAmenityImageLabel" class="form-label fw-bold small mb-1" style="color: #443627;">Item Image</label>
                         <div class="d-flex align-items-center gap-3">
-                            <div class="amenity-cube-preview border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden">
-                                <img id="addAmenityPreview" src="{{ asset('images/amenities/default-amenity.svg') }}" data-default-src="{{ asset('images/amenities/default-amenity.svg') }}" alt="Amenity Preview" class="w-100 h-100" style="object-fit: cover;">
+                            <div class="amenity-preview-wrapper position-relative flex-shrink-0">
+                                <div class="amenity-cube-preview border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden">
+                                    <img id="addAmenityPreview" src="{{ asset('images/amenities/default-amenity.svg') }}" data-default-src="{{ asset('images/amenities/default-amenity.svg') }}" alt="Amenity Preview" class="w-100 h-100" style="object-fit: cover;">
+                                </div>
+                                <button type="button" id="removeAddAmenityImageBtn" class="amenity-preview-remove-btn d-none" title="Remove selected image" aria-label="Remove selected image">&times;</button>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="file" name="image" id="addAmenityImage" class="form-control" accept="image/*">
-                                    <button type="button" id="removeAddAmenityImageBtn" class="btn btn-outline-danger btn-sm d-none flex-shrink-0" title="Remove selected image" aria-label="Remove selected image">&times;</button>
-                                </div>
+                                <input type="file" name="image" id="addAmenityImage" class="form-control" accept="image/*">
                                 <div id="addAmenityImageHelp" class="form-text text-muted small">Select an image for the item cube (PNG, JPG, SVG, WebP up to 2MB). Optional.</div>
                             </div>
                         </div>

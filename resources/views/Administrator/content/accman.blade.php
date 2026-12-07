@@ -146,8 +146,8 @@
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="section" value="accman">
-                                            <button type="submit" class="btn btn-sm btn-danger" title="Delete"
-                                                onclick="return confirm('Are you sure you want to delete this staff member?')">
+                                            <button type="button" class="btn btn-sm btn-danger" title="Delete"
+                                                onclick="openAdminDeleteConfirmModal('staffDeleteForm{{ $staff->id }}', 'Are you sure you want to delete this staff member?')">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                                     fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                                     <path
@@ -190,23 +190,6 @@
             </div>
             <span class="badge text-bg-light border text-secondary fw-semibold">Administrator Account</span>
         </div>
-
-        @if (session('success') && (request('section') === 'accman' || !request('section')))
-            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if ($errors->any() && (request('section') === 'accman' || old('section') === 'accman'))
-            <div class="alert alert-danger mb-3">
-                <ul class="mb-0 ps-3">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
         
         <!-- Administrator credentials form -->
         <form id="adminCredentialsForm" action="{{ route('admin.credentials.update') }}" method="POST">

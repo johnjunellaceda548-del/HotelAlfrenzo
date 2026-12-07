@@ -59,6 +59,9 @@
 <body class="m-0 p-0 overflow-hidden admin-body"
     style="background-color: #FAF8F5; font-family: 'Inter', system-ui, -apple-system, sans-serif; height: 100vh; height: 100dvh;">
 
+    @include('Administrator.partials.notifications')
+    @include('Administrator.modals.deleteconfirm')
+
     <div class="container-fluid p-0 vh-100 overflow-hidden admin-shell" style="height: 100vh; height: 100dvh;">
         <div class="row g-0 flex-nowrap h-100 w-100 m-0">
             <!-- Sidebar -->

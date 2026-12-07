@@ -489,6 +489,7 @@ Route::put('/amenities/{id}/update', function (Request $request, $id) {
         // Original: 'offered' => 'required|boolean',
         'offered' => 'nullable|boolean',
         'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+        'remove_image' => 'nullable|boolean',
     ]);
 
     if (empty($validated['category'])) {
@@ -501,7 +502,7 @@ Route::put('/amenities/{id}/update', function (Request $request, $id) {
 
     $amenity = Amenity::findOrFail($id);
 
-    // Process replacement image if uploaded; otherwise retain existing image
+    // Process replacement image if uploaded; remove existing image if requested; otherwise retain existing image
     if ($request->hasFile('image') && $request->file('image')->isValid()) {
         $file = $request->file('image');
         $filename = 'amenity_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
@@ -516,9 +517,17 @@ Route::put('/amenities/{id}/update', function (Request $request, $id) {
         }
 
         $validated['image'] = 'images/amenities/'.$filename;
+    } elseif ($request->boolean('remove_image')) {
+        if (! empty($amenity->image) && file_exists(public_path($amenity->image)) && ! str_contains($amenity->image, 'default-amenity')) {
+            @unlink(public_path($amenity->image));
+        }
+
+        $validated['image'] = null;
     } else {
         unset($validated['image']);
     }
+
+    unset($validated['remove_image']);
 
     $amenity->update($validated);
 

@@ -115,7 +115,7 @@ In Activity Logs. This is where it shows what the receptionist actively did in t
 
 ## Unfinished tasks
 
-- [] When Export the Sales reports charts and data in Administrator side into PDF, and/or Excel.
+- [x] When Export the Sales reports charts and data in Administrator side into PDF, and/or Excel.
 
 ## Finished tasks (Nov 27, 2026)
 
@@ -125,3 +125,14 @@ In Activity Logs. This is where it shows what the receptionist actively did in t
 - [x] Billing (Receptionist): Room number formatting in the Room column to display single-digit room numbers with leading zeros (`01`–`09`) while keeping `10` and above unchanged.
 - [x] Sales Reports (Admin) – Excel Export & Charts: Removed customizable theme option in favor of the vintage brown and beige palette, enabled immediate Excel download matching the selected date, month, or year filter, and automatically generated native Excel charts replicating the Sales Reports charts.
 - [x] Room Management (Admin) – Room Status Grid: Removed the room ID label (e.g., `ID: #1`) beside the room number so only the room number is displayed.
+
+# Finished Tasks
+
+### December 6-7 🥶 2026
+
+- [x] Amenity Remove Image Button - remove image button when add image file or edit file(Not done, as it needed to have default photo once clicking the remove image btn in the modal
+      of edit modal at the amenities section.)
+
+- [x] Create Update Adding module - the session alert in admin side, if adding, or updating, it should instead became Notification banner session alert: Centered in top screen, Overlay, Pops up for 5 seconds and Fade in - Fade out. That is for the adding , or updating things inside the Admin side.
+
+- [x] Staff, Amenities Deleting Module -for deleting a rows in a table on admin side, it should not display a php alert of deleting, instead we make our own design that fits the system design.
