@@ -225,4 +225,36 @@ class AdminRoomManagementTest extends TestCase
             'deposit' => 1000.00,
         ]);
     }
+
+    public function test_edit_room_modal_does_not_include_status_override_and_preserves_status_on_update(): void
+    {
+        $room = Room::create([
+            'room_number' => '80',
+            'short_stay_rate' => 600.00,
+            'overnight_rate' => 2200.00,
+            'status' => 'under_maintenance',
+        ]);
+
+        $response = $this->get('/admindashboard?section=rooms');
+        $response->assertOk();
+        $response->assertSee('editRoomModal'.$room->id, false);
+        $response->assertDontSee('Status Override', false);
+        $response->assertDontSee('<select name="status"', false);
+
+        $updateResponse = $this->put(route('admin.rooms.update', $room->id), [
+            'room_number' => '80B',
+            'short_stay_rate' => 650.00,
+            'overnight_rate' => 2300.00,
+        ]);
+
+        $updateResponse->assertRedirect('/admindashboard?section=rooms');
+
+        $this->assertDatabaseHas('rooms', [
+            'id' => $room->id,
+            'room_number' => '80B',
+            'short_stay_rate' => 650.00,
+            'overnight_rate' => 2300.00,
+            'status' => 'under_maintenance',
+        ]);
+    }
 }

@@ -31,16 +31,6 @@
     <!-- Top Header Area -->
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 mb-sm-4">
         <h4 class="fw-bold m-0 fs-5 fs-sm-4 text-dark">Available Amenities</h4>
-
-        <!-- Dedicated Mobile Edit & Delete Buttons (apply across all three tables) -->
-        <div class="d-flex d-md-none align-items-center gap-2 ms-auto">
-            <button type="button" class="btn btn-outline-dark btn-sm py-1.5 px-2.5 fw-semibold" id="mobileEditBtn" title="Edit amenity">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
-            </button>
-            <button type="button" class="btn btn-danger btn-sm py-1.5 px-2.5 fw-semibold" id="mobileDeleteBtn" title="Delete amenity">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
-            </button>
-        </div>
     </div>
 
     <!-- Mobile Selection Notice Banner -->
@@ -59,14 +49,35 @@
     <div class="amenities-sections-container flex-grow-1">
         @foreach($amenitySections as $section)
             <div class="amenity-category-section" data-category="{{ $section['key'] }}">
-                <!-- Section Header with Add Button at Top-Right Corner -->
-                <div class="d-flex justify-content-between align-items-center mb-2">
+                <!-- Section Header with Mobile Edit/Delete and Add Button at Top-Right Corner -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h5 class="fw-bold m-0 text-dark">{{ $section['title'] }}</h5>
-                    <button type="button"
-                            class="btn btn-dark fw-bold btn-sm py-2 px-2.5 px-sm-3 btn-open-add-amenity"
-                            data-category="{{ $section['key'] }}">
-                        {{ $section['addLabel'] }}
-                    </button>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <!-- Mobile-only Edit & Delete Buttons for this Table -->
+                        <div class="d-flex d-md-none align-items-center gap-2">
+                            <button type="button"
+                                    class="btn btn-outline-dark btn-sm py-2 px-2 fw-semibold d-inline-flex align-items-center justify-content-center btn-mobile-table-edit"
+                                    data-category="{{ $section['key'] }}"
+                                    data-title="{{ $section['title'] }}"
+                                    title="Edit {{ strtolower($section['title']) }}"
+                                    aria-label="Edit {{ strtolower($section['title']) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg>
+                            </button>
+                            <button type="button"
+                                    class="btn btn-danger btn-sm py-2 px-2 fw-semibold d-inline-flex align-items-center justify-content-center btn-mobile-table-delete"
+                                    data-category="{{ $section['key'] }}"
+                                    data-title="{{ $section['title'] }}"
+                                    title="Delete {{ strtolower($section['title']) }}"
+                                    aria-label="Delete {{ strtolower($section['title']) }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                            </button>
+                        </div>
+                        <button type="button"
+                                class="btn btn-dark fw-bold btn-sm py-2 px-2.5 px-sm-3 btn-open-add-amenity"
+                                data-category="{{ $section['key'] }}">
+                            {{ $section['addLabel'] }}
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Table Box -->
@@ -433,90 +444,126 @@ window.removeEditAmenityImage = function() {
         broadcastAmenitiesSync();
     @endif
 
-    // Independent Mobile Actions Logic (Edit and Delete across all three tables)
+    // Table-Specific Mobile Actions Logic (Edit and Delete scoped to a single table)
     let activeMobileMode = null; // null | 'edit' | 'delete'
+    let activeMobileCategory = null; // null | 'items' | 'breakfast' | 'drinks'
 
-    const mobileEditBtn = document.getElementById('mobileEditBtn');
-    const mobileDeleteBtn = document.getElementById('mobileDeleteBtn');
+    const mobileTableEditBtns = document.querySelectorAll('.btn-mobile-table-edit');
+    const mobileTableDeleteBtns = document.querySelectorAll('.btn-mobile-table-delete');
     const noticeBox = document.getElementById('mobileSelectionNotice');
     const noticeText = document.getElementById('mobileSelectionNoticeText');
     const closeNoticeBtn = document.getElementById('closeMobileNoticeBtn');
     const amenitiesTables = document.querySelectorAll('.amenities-table');
+    const amenitiesTableWrappers = document.querySelectorAll('.amenity-category-section .amenities-table-wrapper');
 
-    function setMobileMode(mode) {
-        if (activeMobileMode === mode) {
+    function getCategoryTitle(category) {
+        const sectionBtn = document.querySelector('.btn-mobile-table-edit[data-category="' + category + '"]');
+        if (sectionBtn && sectionBtn.getAttribute('data-title')) {
+            return sectionBtn.getAttribute('data-title');
+        }
+        return category ? (category.charAt(0).toUpperCase() + category.slice(1)) : '';
+    }
+
+    function flashTableBorder(category, mode) {
+        amenitiesTableWrappers.forEach(function(wrapper) {
+            wrapper.classList.remove('flash-edit', 'flash-delete');
+        });
+
+        if (!category) {
+            return;
+        }
+
+        const sectionEl = document.querySelector('.amenity-category-section[data-category="' + category + '"]');
+        const targetWrapper = sectionEl ? sectionEl.querySelector('.amenities-table-wrapper') : null;
+        if (!targetWrapper) {
+            return;
+        }
+
+        void targetWrapper.offsetWidth;
+        const flashClass = mode === 'delete' ? 'flash-delete' : 'flash-edit';
+        targetWrapper.classList.add(flashClass);
+        targetWrapper.addEventListener('animationend', function handleFlashEnd() {
+            targetWrapper.classList.remove(flashClass);
+            targetWrapper.removeEventListener('animationend', handleFlashEnd);
+        });
+    }
+
+    function setMobileMode(mode, category) {
+        const targetCategory = category || null;
+
+        if (activeMobileMode === mode && activeMobileCategory === targetCategory) {
             clearMobileMode();
             return;
         }
 
         activeMobileMode = mode;
+        activeMobileCategory = targetCategory;
 
         amenitiesTables.forEach(function(table) {
             table.classList.remove('mode-edit', 'mode-delete');
-            if (mode) {
+            const tableCategory = table.getAttribute('data-category');
+            if (mode && tableCategory === targetCategory) {
                 table.classList.add('mode-' + mode);
             }
         });
 
-        if (mobileEditBtn) {
-            if (mode === 'edit') {
-                mobileEditBtn.classList.add('btn-dark', 'active');
-                mobileEditBtn.classList.remove('btn-outline-dark');
+        mobileTableEditBtns.forEach(function(btn) {
+            const btnCategory = btn.getAttribute('data-category');
+            if (mode === 'edit' && btnCategory === targetCategory) {
+                btn.classList.add('btn-dark', 'active');
+                btn.classList.remove('btn-outline-dark');
             } else {
-                mobileEditBtn.classList.remove('btn-dark', 'active');
-                mobileEditBtn.classList.add('btn-outline-dark');
+                btn.classList.remove('btn-dark', 'active');
+                btn.classList.add('btn-outline-dark');
             }
-        }
+        });
 
-        if (mobileDeleteBtn) {
-            if (mode === 'delete') {
-                mobileDeleteBtn.classList.add('active', 'border-2', 'border-dark');
+        mobileTableDeleteBtns.forEach(function(btn) {
+            const btnCategory = btn.getAttribute('data-category');
+            if (mode === 'delete' && btnCategory === targetCategory) {
+                btn.classList.add('active', 'border-2', 'border-dark');
             } else {
-                mobileDeleteBtn.classList.remove('active', 'border-2', 'border-dark');
+                btn.classList.remove('active', 'border-2', 'border-dark');
             }
-        }
+        });
 
-        if (mode === 'edit') {
-            if (noticeBox) {
-                noticeBox.className = 'alert alert-info alert-dismissible fade show py-2 px-3 small mb-3 d-md-none shadow-sm';
-            }
-            if (noticeText) {
-                noticeText.textContent = 'Please select a row in any table to edit.';
-            }
-            if (noticeBox) {
-                noticeBox.classList.remove('d-none');
-                noticeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        } else if (mode === 'delete') {
-            if (noticeBox) {
-                noticeBox.className = 'alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3 d-md-none shadow-sm';
-            }
-            if (noticeText) {
-                noticeText.textContent = 'Please select a row in any table to delete.';
-            }
-            if (noticeBox) {
-                noticeBox.classList.remove('d-none');
-                noticeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+        if (targetCategory) {
+            flashTableBorder(targetCategory, mode);
         } else {
-            if (noticeBox) {
-                noticeBox.classList.add('d-none');
+            amenitiesTableWrappers.forEach(function(wrapper) {
+                wrapper.classList.remove('flash-edit', 'flash-delete');
+            });
+        }
+
+        const sectionTitle = getCategoryTitle(targetCategory);
+
+        if (noticeBox) {
+            noticeBox.classList.add('d-none');
+        }
+
+        if (mode === 'edit' || mode === 'delete') {
+            const noticeMessage = mode === 'edit'
+                ? 'Please select a row in ' + sectionTitle + ' to edit.'
+                : 'Please select a row in ' + sectionTitle + ' to delete.';
+            if (typeof window.showAdminNotification === 'function') {
+                window.showAdminNotification(noticeMessage, mode === 'edit' ? 'info' : 'danger');
             }
         }
     }
 
     function clearMobileMode() {
         activeMobileMode = null;
+        activeMobileCategory = null;
         amenitiesTables.forEach(function(table) {
             table.classList.remove('mode-edit', 'mode-delete');
         });
-        if (mobileEditBtn) {
-            mobileEditBtn.classList.remove('btn-dark', 'active');
-            mobileEditBtn.classList.add('btn-outline-dark');
-        }
-        if (mobileDeleteBtn) {
-            mobileDeleteBtn.classList.remove('active', 'border-2', 'border-dark');
-        }
+        mobileTableEditBtns.forEach(function(btn) {
+            btn.classList.remove('btn-dark', 'active');
+            btn.classList.add('btn-outline-dark');
+        });
+        mobileTableDeleteBtns.forEach(function(btn) {
+            btn.classList.remove('active', 'border-2', 'border-dark');
+        });
         if (noticeBox) {
             noticeBox.classList.add('d-none');
         }
@@ -578,13 +625,22 @@ window.removeEditAmenityImage = function() {
                 return;
             }
 
+            if (!activeMobileMode) {
+                return;
+            }
+
+            const rowCategory = this.getAttribute('data-category') || 'items';
+            if (activeMobileCategory !== null && rowCategory !== activeMobileCategory) {
+                return;
+            }
+
             const id = this.getAttribute('data-id');
             const name = this.getAttribute('data-name') || '';
 
             if (activeMobileMode === 'edit') {
                 clearMobileMode();
                 openEditModal({
-                    category: this.getAttribute('data-category') || 'items',
+                    category: rowCategory,
                     id: id,
                     name: name,
                     price: this.getAttribute('data-price') || '',
@@ -599,16 +655,18 @@ window.removeEditAmenityImage = function() {
         });
     });
 
-    if (mobileEditBtn) {
-        mobileEditBtn.addEventListener('click', function() {
-            setMobileMode('edit');
+    mobileTableEditBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            setMobileMode('edit', this.getAttribute('data-category') || 'items');
         });
-    }
+    });
 
-    if (mobileDeleteBtn) {
-        mobileDeleteBtn.addEventListener('click', function() {
-            setMobileMode('delete');
+    mobileTableDeleteBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            setMobileMode('delete', this.getAttribute('data-category') || 'items');
         });
-    }
+    });
 })();
 </script>

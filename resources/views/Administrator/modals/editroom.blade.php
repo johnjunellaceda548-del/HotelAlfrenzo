@@ -24,20 +24,6 @@
                         <label class="form-label fw-bold small mb-1" style="color: #443627;">Overnight Rate (₱)</label>
                         <input type="number" step="0.01" name="overnight_rate" class="form-control" value="{{ $room->overnight_rate }}" required>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small mb-1" style="color: #443627;">Status Override</label>
-                        <select name="status" class="form-select">
-                            <option value="available" {{ $room->status === 'available' ? 'selected' : '' }}>Available</option>
-                            <option value="under_maintenance" {{ in_array($room->status, ['under_maintenance', 'maintenance']) ? 'selected' : '' }}>Under Maintenance</option>
-                            @if($room->status === 'occupied')
-                                <option value="occupied" selected>Occupied</option>
-                            @endif
-                            @if($room->status === 'reserved')
-                                <option value="reserved" selected>Reserved</option>
-                            @endif
-                        </select>
-                    </div>
                 </div>
                 <div class="modal-footer border-0" style="background-color: #443627;">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
